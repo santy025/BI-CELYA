@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>CELYA · Dashboard Operativo 2026</title>
+<style>
+  :root{
+    --ink:#0A0A0A; --ink2:#161616; --ink3:#262626;
+    --gold:#FFC52E; --gold-d:#E5A91B; --bar:#F2CB52; --bar-d:#E0A82C;
+    --bar-soft:rgba(242,203,82,.16);
+    --green:#1E9E57; --green-bg:#EAF7EF; --green-bd:#BFE6CE;
+    --red:#E0473C; --red-bg:#FCEDEC; --red-bd:#F3C9C5;
+    --amber:#E8A300; --amber-bg:#FDF4DC; --amber-bd:#F2DFA0;
+    --txt:#1A1D21; --muted:#6A7078; --muted2:#9097A0; --line:#E9EAEC; --line2:#F0F1F3;
+    --card:#FFFFFF; --page:#EEF0F2;
+    --sh:0 1px 2px rgba(16,20,28,.04),0 1px 3px rgba(16,20,28,.06);
+    --sh2:0 6px 22px rgba(16,20,28,.10);
+    --rad:14px;
+    --ff:'Segoe UI',-apple-system,Roboto,Helvetica,Arial,sans-serif;
+  }
+  *{box-sizing:border-box;margin:0;padding:0}
+  html,body{background:var(--page);font-family:var(--ff);color:var(--txt);-webkit-font-smoothing:antialiased}
+  body{padding:24px;min-height:100vh}
+  .app{max-width:1560px;margin:0 auto;background:var(--card);border-radius:20px;border:1px solid #E4E6E9;box-shadow:0 14px 44px rgba(16,20,28,.11),0 2px 8px rgba(16,20,28,.05)}
+  .stage{padding:22px 28px 16px}
+  #panels{width:100%}
+  .wrap{max-width:1360px;margin:0 auto;padding:0 26px}
+
+  /* ====== TOOLBAR INTEGRADA (marca + filtros + nav) ====== */
+  .toolbar{position:sticky;top:0;z-index:40;flex:0 0 auto;background:#fff;border-bottom:1px solid var(--line);border-top-left-radius:20px;border-top-right-radius:20px;box-shadow:0 4px 16px rgba(16,20,28,.05)}
+  .tbar{display:flex;align-items:center;gap:16px;flex-wrap:wrap;padding:13px 20px 12px}
+  .brand{display:flex;align-items:center;gap:11px;padding-right:2px}
+  .brand .logo{font-weight:800;font-size:21px;letter-spacing:1px;color:var(--ink)}
+  .brand .logo .y{color:var(--gold-d)}
+  .brand .tag{font-size:11px;font-weight:800;color:var(--muted2);letter-spacing:.4px;border-left:1.5px solid var(--line);padding-left:11px;text-transform:uppercase}
+
+  .filters{display:flex;align-items:center;gap:9px;flex-wrap:wrap}
+  .fitem{display:flex;flex-direction:column;gap:1px;background:#F5F6F8;border:1.4px solid var(--line);border-radius:11px;padding:6px 11px 6px;transition:border-color .15s,background .15s,box-shadow .15s}
+  .fitem:hover{border-color:#D9DBDF}
+  .fitem:focus-within{border-color:var(--gold-d);background:#fff;box-shadow:0 0 0 3px rgba(255,197,46,.16)}
+  .fitem label{font-size:8px;font-weight:800;letter-spacing:.8px;color:var(--gold-d);text-transform:uppercase}
+  .fitem select{appearance:none;-webkit-appearance:none;border:none;background:transparent
+    url("data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='10' height='6'><path d='M1 1l4 4 4-4' stroke='%236A7078' stroke-width='1.6' fill='none' stroke-linecap='round'/></svg>") no-repeat right 1px center;
+    padding:1px 18px 1px 0;font-size:12.5px;font-weight:700;color:var(--txt);min-width:130px;cursor:pointer;font-family:var(--ff)}
+  .fitem select:focus{outline:none}
+  .freset{align-self:stretch;border:1.4px solid var(--line);background:#fff;border-radius:11px;padding:0 14px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;display:flex;align-items:center;gap:6px;font-family:var(--ff);transition:.15s}
+  .freset:hover{border-color:var(--red);color:var(--red);background:var(--red-bg)}
+
+  .fcount{margin-left:auto;display:flex;align-items:center;gap:8px}
+  .scope-chip{display:inline-flex;align-items:center;gap:6px;background:linear-gradient(135deg,#FFF3D0,#FFE29E);border:1px solid #F0D488;color:#6b4e00;border-radius:11px;padding:8px 13px;font-size:11.5px;font-weight:800;letter-spacing:.2px;max-width:340px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+  .scope-chip .di{color:var(--gold-d);font-size:12px}
+  .stat-chip{display:inline-flex;align-items:center;gap:8px;background:linear-gradient(135deg,#12151B,#252C37);color:#fff;border-radius:11px;padding:8px 14px;font-size:12px;font-weight:800;letter-spacing:.2px;box-shadow:0 5px 14px rgba(16,20,28,.16)}
+  .stat-chip b{color:var(--gold)}
+  .stat-chip .dot{width:8px;height:8px;border-radius:50%;background:#38D39F;box-shadow:0 0 0 3px rgba(56,211,159,.22);animation:livepulse 1.8s ease-in-out infinite}
+  @keyframes livepulse{0%,100%{opacity:1;transform:scale(1)}50%{opacity:.4;transform:scale(.82)}}
+
+  /* nav tabs tipo segmented pills */
+  .nav{display:flex;gap:5px;overflow-x:auto;padding:9px 16px 11px;background:#F5F6F8;border-top:1px solid var(--line2)}
+  .nav::-webkit-scrollbar{height:0}
+  .nav button{border:1.4px solid var(--line);background:#fff;padding:8px 14px;font-size:12px;font-weight:800;color:var(--muted);cursor:pointer;white-space:nowrap;border-radius:10px;position:relative;font-family:var(--ff);display:flex;align-items:center;gap:8px;transition:.16s}
+  .nav button .n{display:inline-flex;align-items:center;justify-content:center;width:18px;height:18px;border-radius:6px;background:var(--line2);color:var(--muted);font-size:10.5px;font-weight:800;transition:.15s}
+  .nav button:hover{border-color:var(--gold-d);color:var(--txt);transform:translateY(-1px)}
+  .nav button:hover .n{background:#F1E4BC;color:var(--gold-d)}
+  .nav button.on{background:linear-gradient(135deg,var(--gold),var(--bar-d));color:#1a1a1a;border-color:transparent;box-shadow:0 5px 14px rgba(224,168,44,.34)}
+  .nav button.on .n{background:rgba(0,0,0,.16);color:#1a1a1a}
+
+  /* ====== COMBO CON BUSCADOR (tienda / funcionario / marca) ====== */
+  .fitem.combo{position:relative;cursor:pointer}
+  .fitem.combo.active{border-color:var(--gold-d);background:#FFFCF3}
+  .combo-btn{border:none;background:transparent;font-family:var(--ff);font-size:12.5px;font-weight:700;color:var(--txt);cursor:pointer;display:flex;align-items:center;gap:8px;padding:1px 0;min-width:132px;max-width:210px}
+  .combo-btn .ct{overflow:hidden;text-overflow:ellipsis;white-space:nowrap;flex:1;text-align:left}
+  .combo-btn .cx{color:var(--muted2);font-size:10px;transition:transform .18s}
+  .fitem.combo.open .combo-btn .cx{transform:rotate(180deg)}
+  .combo-pop{position:absolute;top:calc(100% + 8px);left:0;min-width:250px;max-width:320px;background:#fff;border:1px solid var(--line);border-radius:13px;box-shadow:0 16px 40px rgba(16,20,28,.18);z-index:60;padding:10px;display:none;animation:popin .14s ease}
+  .fitem.combo.open .combo-pop{display:block}
+  @keyframes popin{from{opacity:0;transform:translateY(-6px)}to{opacity:1;transform:translateY(0)}}
+  .combo-swrap{position:relative;margin-bottom:8px}
+  .combo-swrap::before{content:'🔍';position:absolute;left:11px;top:50%;transform:translateY(-50%);font-size:12px;opacity:.6}
+  .combo-search{width:100%;border:1.4px solid var(--line);border-radius:9px;padding:9px 12px 9px 32px;font-size:12.5px;font-weight:600;color:var(--txt);font-family:var(--ff);background:#F7F8FA}
+  .combo-search:focus{outline:none;border-color:var(--gold-d);background:#fff;box-shadow:0 0 0 3px rgba(255,197,46,.15)}
+  .combo-list{max-height:260px;overflow-y:auto;display:flex;flex-direction:column;gap:2px}
+  .combo-list::-webkit-scrollbar{width:8px}
+  .combo-list::-webkit-scrollbar-thumb{background:#DADCE0;border-radius:8px}
+  .combo-item{padding:8px 11px;border-radius:8px;font-size:12.5px;font-weight:700;color:var(--txt);cursor:pointer;transition:background .12s;line-height:1.2}
+  .combo-item small{display:block;font-size:10.5px;font-weight:600;color:var(--muted2);margin-top:1px}
+  .combo-item:hover{background:#F4F5F7}
+  .combo-item.sel{background:linear-gradient(135deg,#FFF3D0,#FFE7A8);color:#6b4e00}
+  .combo-item.sel small{color:#997700}
+  .combo-empty{padding:14px 11px;text-align:center;font-size:12px;color:var(--muted2);font-weight:600}
+
+  /* ====== PANEL ====== */
+  .panel{display:none;padding-top:4px}
+  .panel.on{display:block;animation:fade .35s ease}
+  @keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+  /* section header (slim + diseñito) */
+  .shead{background:linear-gradient(135deg,#0A0A0A,#1E242E);color:#fff;border-radius:11px;padding:0 18px;height:44px;display:flex;align-items:center;gap:12px;margin-bottom:14px;box-shadow:0 4px 14px rgba(16,20,28,.14)}
+  .shead .lg,.shead .vd,.shead .rt{display:none}
+  .shead .ti{font-size:14px;font-weight:800;color:#fff;letter-spacing:.3px;display:flex;align-items:center;gap:9px}
+  .shead .ti::before{content:'◈';color:var(--gold);font-size:15px}
+
+  /* KPI cards */
+  .kpis{display:grid;grid-template-columns:repeat(4,1fr);gap:16px;margin-bottom:16px}
+  .kpi{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;padding:14px 18px 13px;box-shadow:var(--sh);min-height:112px;display:flex;flex-direction:column}
+  .kpi.r{border-top-color:var(--red)} .kpi.g{border-top-color:var(--green)}
+  .kpi .lab{font-size:10px;font-weight:800;letter-spacing:.7px;color:var(--muted2);text-transform:uppercase}
+  .kpi .val{font-size:34px;font-weight:800;letter-spacing:-1px;color:var(--ink);line-height:1.05;margin-top:7px}
+  .kpi .val small{font-size:14px;font-weight:700;color:var(--muted);letter-spacing:0}
+  .kpi .val .pct{font-size:18px}
+  .kpi .foot{margin-top:auto;display:flex;align-items:center;gap:7px;padding-top:8px}
+  .delta{font-size:12.5px;font-weight:800;display:flex;align-items:center;gap:3px}
+  .delta.up{color:var(--green)} .delta.dn{color:var(--red)}
+  .kpi .vs{font-size:10px;color:var(--muted2);font-weight:600}
+  .kpi .sub{font-size:11px;color:var(--muted);font-weight:600;margin-top:auto;padding-top:8px}
+  .badge-al{display:inline-flex;align-items:center;background:var(--gold);color:#1a1a1a;font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:6px;margin-top:auto}
+  .badge-le{display:inline-flex;align-items:center;background:var(--gold);color:#1a1a1a;font-size:10px;font-weight:800;letter-spacing:.5px;padding:3px 9px;border-radius:6px}
+
+  /* content grid */
+  .grid3{display:grid;grid-template-columns:1.15fr 1fr 1fr;gap:16px}
+  .grid2{display:grid;grid-template-columns:1fr 1fr;gap:16px}
+  .card{background:var(--card);border:1px solid var(--line);border-radius:12px;padding:16px 18px;box-shadow:var(--sh)}
+  .card h3{font-size:13px;font-weight:800;color:var(--ink);margin-bottom:3px;letter-spacing:.2px}
+  .card .csub{font-size:11px;color:var(--muted2);font-weight:600;margin-bottom:12px}
+  .legend{display:flex;gap:14px;flex-wrap:wrap;margin:2px 0 10px}
+  .legend span{display:flex;align-items:center;gap:5px;font-size:10.5px;color:var(--muted);font-weight:600}
+  .legend i{width:11px;height:11px;border-radius:3px;display:inline-block}
+  .legend .dash{width:14px;height:0;border-top:2px dashed #1a1a1a}
+  .legend .ln{width:14px;height:0;border-top:2.5px solid var(--bar-d)}
+
+  /* footer */
+  .pfoot{display:none}
+
+  /* horizontal bars */
+  .hbrow{display:flex;align-items:center;gap:10px;margin:13px 0}
+  .hbrow .hl{width:118px;flex-shrink:0}
+  .hbrow .hl .n{font-size:12px;font-weight:700;color:var(--txt);line-height:1.15}
+  .hbrow .hl .c{font-size:10px;color:var(--muted2);font-weight:600}
+  .hbtrack{flex:1;height:17px;background:var(--line2);border-radius:5px;position:relative;overflow:visible}
+  .hbfill{height:100%;border-radius:5px;background:var(--bar);transition:width .5s cubic-bezier(.2,.7,.3,1)}
+  .hbval{font-size:12px;font-weight:800;color:var(--ink);width:auto;flex-shrink:0;min-width:46px;text-align:right}
+  .meta-ln{position:absolute;top:-4px;bottom:-4px;width:0;border-left:1.6px dashed #1a1a1a;z-index:2}
+  .meta-cap{position:absolute;bottom:-17px;font-size:9px;font-weight:700;color:#444;transform:translateX(-50%);white-space:nowrap}
+
+  /* progress rows (estado regionales / cumplimiento) */
+  .prow{margin:15px 0}
+  .prow .top{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:6px}
+  .prow .nm{font-size:12.5px;font-weight:700;color:var(--txt)}
+  .prow .nm small{display:block;font-size:10px;color:var(--muted2);font-weight:600}
+  .prow .pv{font-size:14px;font-weight:800}
+  .ptrack{height:9px;background:var(--line2);border-radius:5px;overflow:hidden}
+  .pfill{height:100%;border-radius:5px;background:var(--bar)}
+  .prow .meta-d{font-size:9.5px;color:var(--muted2);font-weight:600;margin-top:3px}
+
+  /* tables */
+  table{width:100%;border-collapse:collapse;font-size:11.5px}
+  thead th{text-align:left;font-size:9px;font-weight:800;letter-spacing:.5px;color:var(--muted2);text-transform:uppercase;padding:0 6px 9px;border-bottom:1px solid var(--line)}
+  tbody td{padding:8px 6px;border-bottom:1px solid var(--line2)}
+  tbody tr:last-child td{border-bottom:none}
+  .rk{display:inline-flex;align-items:center;justify-content:center;width:21px;height:21px;border-radius:6px;background:var(--gold);color:#1a1a1a;font-weight:800;font-size:11px}
+  .rk.x{background:var(--line2);color:var(--muted)}
+  td .nm{font-weight:700;color:var(--txt)} td .ci{color:var(--muted2);font-size:10.5px}
+  .pill{display:inline-block;padding:2.5px 8px;border-radius:20px;font-size:10.5px;font-weight:800}
+  .pill.g{background:var(--green-bg);color:var(--green);border:1px solid var(--green-bd)}
+  .pill.a{background:var(--amber-bg);color:var(--amber);border:1px solid var(--amber-bd)}
+  .pill.r{background:var(--red-bg);color:var(--red);border:1px solid var(--red-bd)}
+
+  /* semaforo cards */
+  .sem{border-radius:11px;padding:13px 14px;margin-bottom:11px;border:1px solid}
+  .sem.g{background:var(--green-bg);border-color:var(--green-bd)}
+  .sem.a{background:var(--amber-bg);border-color:var(--amber-bd)}
+  .sem.r{background:var(--red-bg);border-color:var(--red-bd)}
+  .sem .lab{font-size:9.5px;font-weight:800;letter-spacing:.5px;text-transform:uppercase}
+  .sem.g .lab{color:var(--green)} .sem.a .lab{color:var(--amber)} .sem.r .lab{color:var(--red)}
+  .sem .big{font-size:30px;font-weight:800;color:var(--ink);letter-spacing:-1px;margin-top:2px}
+  .sem .big small{font-size:12px;font-weight:600;color:var(--muted)}
+  .sem .d{font-size:10.5px;font-weight:700;margin-top:1px}
+  .sem.g .d{color:var(--green)} .sem.a .d{color:var(--amber)} .sem.r .d{color:var(--red)}
+
+  /* mora paired rows */
+  .mrow{margin:13px 0}
+  .mrow .mtop{display:flex;justify-content:space-between;align-items:baseline;margin-bottom:5px}
+  .mrow .mnm{font-size:12px;font-weight:700;color:var(--txt)}
+  .mrow .mnm small{display:block;font-size:9.5px;color:var(--muted2);font-weight:600}
+  .mrow .mpct{font-size:13px;font-weight:800}
+  .mbar{display:flex;flex-direction:column;gap:4px}
+  .mbar .bb{height:11px;border-radius:4px;display:flex;align-items:center}
+  .mbar .bb.al{background:var(--bar)} .mbar .bb.mo{background:var(--red)}
+  .mbar .bl{font-size:9.5px;font-weight:700;color:#1a1a1a;padding-left:6px;white-space:nowrap}
+  .mbar .bb.mo .bl{color:#fff}
+
+  /* list rows (proximos/alertas) */
+  .lrow{display:flex;align-items:center;gap:10px;padding:11px 0;border-bottom:1px solid var(--line2)}
+  .lrow:last-child{border-bottom:none}
+  .lrow .lc{width:3px;align-self:stretch;border-radius:3px;background:var(--gold)}
+  .lrow .lc.r{background:var(--red)} .lrow .lc.a{background:var(--amber)} .lrow .lc.g{background:var(--green)}
+  .lrow .lt{flex:1;font-size:12px;font-weight:600;color:var(--txt)}
+  .lrow .lt b{font-weight:800}
+  .lrow .lv{font-size:12.5px;font-weight:800;color:var(--ink)}
+  .lrow .lv small{font-size:9.5px;color:var(--muted2);font-weight:600}
+  .lrow.tot{border-top:1.5px solid var(--line);margin-top:2px}
+
+  /* donut wrap */
+  .donutwrap{display:flex;align-items:center;gap:16px}
+  .dlegend{flex:1}
+  .dlrow{display:flex;align-items:center;gap:9px;padding:9px 0;border-bottom:1px solid var(--line2)}
+  .dlrow:last-child{border-bottom:none}
+  .dlrow i{width:11px;height:11px;border-radius:3px;flex-shrink:0}
+  .dlrow .dn{flex:1;font-size:12px;font-weight:700;color:var(--txt)}
+  .dlrow .dn small{display:block;font-size:10px;color:var(--muted2);font-weight:600}
+  .dlrow .dp{font-size:13px;font-weight:800;color:var(--ink)}
+
+  /* mini stats trio */
+  .trio{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:13px}
+  .tstat{border:1px solid var(--line);border-radius:9px;padding:9px 10px;text-align:center}
+  .tstat .l{font-size:8.5px;font-weight:800;letter-spacing:.4px;color:var(--muted2);text-transform:uppercase}
+  .tstat .v{font-size:21px;font-weight:800;letter-spacing:-.5px;margin-top:2px}
+  .tstat.g .v{color:var(--green)} .tstat.a .v{color:var(--amber)} .tstat.r .v{color:var(--red)}
+
+  /* calendar */
+  .cal{display:grid;grid-template-columns:repeat(7,1fr);gap:5px}
+  .cal .cd,.cal .ch{aspect-ratio:1;border-radius:7px;display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:11px;font-weight:700;position:relative}
+  .cal .ch{aspect-ratio:auto;font-size:8.5px;font-weight:800;color:var(--muted2);letter-spacing:.3px;padding:2px 0}
+  .cal .cd.lo{background:var(--bar-soft);color:#b08a2a}
+  .cal .cd.me{background:#F6DB91;color:#7a5d12}
+  .cal .cd.hi{background:var(--bar);color:#5a4408}
+  .cal .cd .dot{position:absolute;bottom:5px;width:5px;height:5px;border-radius:50%;background:#1a1a1a}
+  .calleg{display:flex;gap:12px;margin-top:11px;flex-wrap:wrap}
+  .calleg span{display:flex;align-items:center;gap:5px;font-size:9.5px;color:var(--muted);font-weight:600}
+  .calleg i{width:10px;height:10px;border-radius:3px}
+
+  /* growth columns */
+  .gcols{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:11px}
+  .gcol .gh{font-size:9.5px;font-weight:800;letter-spacing:.4px;text-transform:uppercase;padding:5px 9px;border-radius:6px;text-align:center;margin-bottom:7px}
+  .gcol.up .gh{background:var(--green-bg);color:var(--green)}
+  .gcol.dn .gh{background:var(--red-bg);color:var(--red)}
+  .grow{display:flex;justify-content:space-between;padding:6px 4px;border-bottom:1px solid var(--line2);font-size:12px}
+  .grow:last-child{border-bottom:none}
+  .grow .gn{font-weight:700;color:var(--txt)}
+  .grow .gv{font-weight:800}
+  .gcol.up .gv{color:var(--green)} .gcol.dn .gv{color:var(--red)}
+  .estables{display:flex;align-items:center;gap:8px;background:var(--line2);border-radius:7px;padding:7px 11px;font-size:11px;font-weight:700;color:var(--muted)}
+  .estables b{color:var(--txt)}
+  .opp{border-left:3px solid var(--gold);padding:7px 0 7px 11px;margin:9px 0}
+  .opp .ot{font-size:11.5px;font-weight:800;color:var(--ink)}
+  .opp .od{font-size:10.5px;color:var(--muted);font-weight:600;line-height:1.4;margin-top:2px}
+
+  /* funnel */
+  .funnel{display:flex;flex-direction:column;gap:3px;align-items:center;padding-top:4px}
+  .fstage{width:100%;display:flex;align-items:center;gap:11px}
+  .fstage .fl{width:118px;flex-shrink:0;font-size:11.5px;font-weight:700;color:var(--txt);line-height:1.2}
+  .fstage .fbarwrap{flex:1;display:flex;justify-content:center}
+  .fstage .fbar{height:30px;border-radius:5px;display:flex;align-items:center;justify-content:center;color:#1a1a1a;font-weight:800;font-size:12px;min-width:60px}
+  .fstage .fr{width:84px;flex-shrink:0;text-align:right}
+  .fstage .fr .fp{font-size:13px;font-weight:800;color:var(--ink)}
+  .fstage .fr .fc{font-size:10px;color:var(--muted2);font-weight:600}
+  .fconv{text-align:center;font-size:9.5px;font-weight:700;color:var(--muted);padding:1px 0}
+
+  /* projection cards */
+  .proj{display:grid;grid-template-columns:repeat(3,1fr);gap:10px}
+  .pcard{border:1px solid var(--line);border-radius:10px;padding:12px;text-align:center}
+  .pcard .pl{font-size:9px;font-weight:800;letter-spacing:.5px;color:var(--muted2);text-transform:uppercase}
+  .pcard .pn{font-size:25px;font-weight:800;letter-spacing:-1px;color:var(--ink);margin:4px 0 1px}
+  .pcard .pu{font-size:10px;color:var(--muted2);font-weight:600}
+  .pcard .pg{font-size:11.5px;font-weight:800;color:var(--green);margin-top:5px}
+
+  /* defining data list */
+  .ddrow{padding:11px 0;border-bottom:1px solid var(--line2)}
+  .ddrow:last-child{border-bottom:none}
+  .ddrow .ddv{font-size:23px;font-weight:800;letter-spacing:-.5px;color:var(--ink);line-height:1}
+  .ddrow .ddl{font-size:10.5px;color:var(--muted);font-weight:600;margin-top:2px}
+
+  /* headline */
+  .headline{text-align:center;padding:6px 0 14px}
+  .hbadge{display:inline-flex;align-items:center;gap:7px;background:linear-gradient(135deg,#12151B,#252C37);color:#fff;border-radius:20px;padding:6px 15px;font-size:11px;font-weight:800;letter-spacing:.5px;margin-bottom:11px;box-shadow:0 5px 14px rgba(16,20,28,.16)}
+  .hbadge b{color:var(--gold)}
+  .headline h2{font-size:24px;font-weight:800;color:var(--ink);letter-spacing:-.4px}
+  .headline h2 b{color:var(--gold-d)}
+  .headline p{font-size:13px;color:var(--muted);font-weight:600;margin-top:5px}
+  .hstats{display:flex;justify-content:center;gap:14px;flex-wrap:wrap;margin-top:16px}
+  .hstat{background:var(--card);border:1px solid var(--line);border-top:3px solid var(--gold);border-radius:12px;padding:12px 22px;box-shadow:var(--sh);min-width:180px;transition:transform .15s,box-shadow .15s}
+  .hstat:hover{transform:translateY(-2px);box-shadow:var(--sh2)}
+  .hstat.g{border-top-color:var(--green)}
+  .hstat .hv{font-size:23px;font-weight:800;color:var(--ink);letter-spacing:-.6px;line-height:1}
+  .hstat.g .hv{color:var(--green)}
+  .hstat .hl{font-size:10.5px;font-weight:800;color:var(--muted);text-transform:uppercase;letter-spacing:.5px;margin-top:5px}
+  .hrule{height:2px;background:linear-gradient(90deg,transparent,var(--gold),transparent);margin:16px 0 16px}
+
+  /* ===== interactividad ===== */
+  .chart-tip{position:fixed;z-index:200;background:#0A0A0A;color:#fff;border:1px solid #333;border-radius:9px;padding:9px 11px;font-family:var(--ff);font-size:11.5px;box-shadow:0 10px 28px rgba(0,0,0,.30);pointer-events:none;min-width:130px;display:none}
+  .chart-tip .tt-h{font-weight:800;font-size:9.5px;letter-spacing:.6px;color:var(--gold);text-transform:uppercase;margin-bottom:6px}
+  .chart-tip .tt-r{display:flex;align-items:center;gap:8px;padding:2.5px 0;font-weight:600;white-space:nowrap}
+  .chart-tip .tt-r i{width:9px;height:9px;border-radius:2px;flex-shrink:0}
+  .chart-tip .tt-r span{color:#cfcfcf}
+  .chart-tip .tt-r b{margin-left:auto;color:#fff;font-weight:800;padding-left:14px}
+  .ichart{cursor:crosshair}
+  .ichart .hit{cursor:crosshair}
+  .cguide{transition:opacity .1s}
+  .hdot{transition:opacity .1s;pointer-events:none}
+  .idonut .dseg{transition:stroke-width .16s ease;cursor:pointer}
+  .idonut:hover .dseg{opacity:.45}
+  .idonut .dseg:hover{stroke-width:35;opacity:1}
+  .fbar{cursor:pointer;transition:filter .15s}
+  .fbar:hover{filter:brightness(1.09)}
+  /* row hovers */
+  .hbrow{border-radius:7px;transition:background .14s;cursor:default}
+  .hbrow[data-tip]{cursor:pointer}
+  .hbrow:hover{background:#F7F8FA}
+  .prow{border-radius:7px;transition:background .14s;padding:2px 4px;margin-left:-4px;margin-right:-4px}
+  .prow[data-tip]{cursor:pointer}
+  .prow:hover{background:#F7F8FA}
+  .mrow{border-radius:7px;transition:background .14s}
+  .mrow:hover{background:#F7F8FA}
+  tbody tr{transition:background .14s}
+  tbody tr:hover{background:#F7F8FA}
+  .dlrow{border-radius:6px;transition:background .14s}
+  .dlrow:hover{background:#F7F8FA}
+  .grow{transition:background .14s;border-radius:5px}
+  .grow:hover{background:#F7F8FA}
+  .pcard{transition:border-color .15s,box-shadow .15s}
+  .pcard:hover{border-color:var(--gold-d);box-shadow:var(--sh)}
+
+  svg{display:block;width:100%;overflow:visible}
+  @media(max-width:1180px){
+    .grid3{grid-template-columns:1fr 1fr}
+    .grid3 .card:first-child{grid-column:1 / -1}
+  }
+  @media(max-width:980px){
+    .kpis{grid-template-columns:repeat(2,1fr)} .grid3,.grid2{grid-template-columns:1fr}
+    .grid3 .card:first-child{grid-column:auto}
+  }
+  @media(max-width:760px){
+    body{padding:10px}
+    .app{border-radius:14px}
+    .toolbar{border-top-left-radius:14px;border-top-right-radius:14px}
+    .tbar{padding:12px 14px 10px;gap:12px}
+    .stage{padding:12px}
+    .fcount{margin-left:0;width:100%}
+    #panels{width:1100px}
+  }
+  @media(max-width:560px){
+    .kpis{grid-template-columns:1fr}
+    #panels{width:900px}
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <!-- ===== TOOLBAR: marca + filtros + navegación ===== -->
+  <div class="toolbar">
+    <div class="tbar">
+      <div class="brand"><span class="logo">CEL<span class="y">YA</span></span><span class="tag">Dashboard Operativo · 2026</span></div>
+      <div class="filters">
+        <div class="fitem"><label>Regional</label><select id="fRegional"></select></div>
+        <div class="fitem combo" id="cTienda"></div>
+        <div class="fitem combo" id="cFuncionario"></div>
+        <div class="fitem combo" id="cMarca"></div>
+        <button class="freset" id="reset">✕ Limpiar</button>
+      </div>
+      <div class="fcount" id="fcount"></div>
+    </div>
+    <nav class="nav" id="nav"></nav>
+  </div>
+
+  <!-- ===== CONTENIDO (escalado a una vista) ===== -->
+  <div class="stage"><div id="panels"></div></div>
+</div>
+
+<script>
+/* ============================================================
+   CELYA BI — datos demo deterministas + render SVG sin librerías
+   ============================================================ */
+
+/* ---- PRNG determinista ---- */
+function mulberry32(a){return function(){a|=0;a=a+0x6D2B79F5|0;let t=Math.imul(a^a>>>15,1|a);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296}}
+const rnd=mulberry32(20260527);
+const rr=(a,b)=>a+(b-a)*rnd();
+
+/* ---- catálogos ---- */
+const REGIONALES=[
+  {id:'centro',nom:'Centro',ci:'Bogotá',w:5280,pct:1.32,meta:4000},
+  {id:'costa',nom:'Caribe',ci:'Barranquilla / Cartagena',w:4350,pct:1.09,meta:3600},
+  {id:'antioquia',nom:'Antioquia',ci:'Medellín',w:3920,pct:0.98,meta:3400},
+  {id:'oriente',nom:'Oriente',ci:'Bucaramanga / Cúcuta',w:3150,pct:0.79,meta:3000},
+  {id:'eje',nom:'Eje Cafetero',ci:'Pereira / Manizales / Armenia',w:2680,pct:0.86,meta:2600},
+  {id:'pacifico',nom:'Pacífico',ci:'Cali',w:2260,pct:0.57,meta:2400},
+  {id:'sur',nom:'Sur',ci:'Neiva / Ibagué',w:1740,pct:0.72,meta:1900},
+  {id:'llanos',nom:'Llanos',ci:'Villavicencio',w:1180,pct:0.63,meta:1500},
+];
+const TIENDAS=[
+  // centro
+  {id:'t01',nom:'Alkomprar Unicentro',ci:'Bogotá',reg:'centro'},
+  {id:'t02',nom:'Éxito Calle 80',ci:'Bogotá',reg:'centro'},
+  {id:'t03',nom:'Alkomprar Las Américas',ci:'Bogotá',reg:'centro'},
+  {id:'t04',nom:'Ktronix Salitre',ci:'Bogotá',reg:'centro'},
+  {id:'t05',nom:'Alkosto Av 68',ci:'Bogotá',reg:'centro'},
+  {id:'t06',nom:'Éxito Country',ci:'Bogotá',reg:'centro'},
+  {id:'t07',nom:'Falabella Andino',ci:'Bogotá',reg:'centro'},
+  {id:'t08',nom:'Ktronix Chía',ci:'Chía',reg:'centro'},
+  // costa / caribe
+  {id:'t09',nom:'Ktronix Buenavista',ci:'Barranquilla',reg:'costa'},
+  {id:'t10',nom:'Alkomprar Buenavista',ci:'Barranquilla',reg:'costa'},
+  {id:'t11',nom:'Éxito Cartagena',ci:'Cartagena',reg:'costa'},
+  {id:'t12',nom:'Ktronix Bocagrande',ci:'Cartagena',reg:'costa'},
+  {id:'t13',nom:'Olímpica Santa Marta',ci:'Santa Marta',reg:'costa'},
+  {id:'t14',nom:'Alkosto Barranquilla',ci:'Barranquilla',reg:'costa'},
+  // antioquia
+  {id:'t15',nom:'Alkomprar San Diego',ci:'Medellín',reg:'antioquia'},
+  {id:'t16',nom:'Éxito Envigado',ci:'Medellín',reg:'antioquia'},
+  {id:'t17',nom:'Ktronix Oviedo',ci:'Medellín',reg:'antioquia'},
+  {id:'t18',nom:'Alkosto Molinos',ci:'Medellín',reg:'antioquia'},
+  {id:'t19',nom:'Falabella El Tesoro',ci:'Medellín',reg:'antioquia'},
+  {id:'t20',nom:'Éxito Poblado',ci:'Medellín',reg:'antioquia'},
+  // oriente
+  {id:'t21',nom:'Alkomprar Cabecera',ci:'Bucaramanga',reg:'oriente'},
+  {id:'t22',nom:'Ktronix Cacique',ci:'Bucaramanga',reg:'oriente'},
+  {id:'t23',nom:'Éxito Cúcuta',ci:'Cúcuta',reg:'oriente'},
+  {id:'t24',nom:'Alkosto Bucaramanga',ci:'Bucaramanga',reg:'oriente'},
+  {id:'t25',nom:'Ktronix Ventura Cúcuta',ci:'Cúcuta',reg:'oriente'},
+  // eje cafetero
+  {id:'t26',nom:'Ktronix Pereira Plaza',ci:'Pereira',reg:'eje'},
+  {id:'t27',nom:'Alkosto Pereira',ci:'Pereira',reg:'eje'},
+  {id:'t28',nom:'Éxito Fundadores',ci:'Manizales',reg:'eje'},
+  {id:'t29',nom:'Alkomprar Armenia',ci:'Armenia',reg:'eje'},
+  {id:'t30',nom:'Éxito Cable Plaza',ci:'Manizales',reg:'eje'},
+  // pacifico
+  {id:'t31',nom:'Ktronix Chipichape',ci:'Cali',reg:'pacifico'},
+  {id:'t32',nom:'Éxito Unicentro Cali',ci:'Cali',reg:'pacifico'},
+  {id:'t33',nom:'Alkomprar Cosmocentro',ci:'Cali',reg:'pacifico'},
+  {id:'t34',nom:'Alkosto Cali Sur',ci:'Cali',reg:'pacifico'},
+  {id:'t35',nom:'Falabella Jardín Plaza',ci:'Cali',reg:'pacifico'},
+  {id:'t36',nom:'Ktronix Palmira',ci:'Palmira',reg:'pacifico'},
+  // sur
+  {id:'t37',nom:'Alkosto Neiva',ci:'Neiva',reg:'sur'},
+  {id:'t38',nom:'Éxito San Pedro Neiva',ci:'Neiva',reg:'sur'},
+  {id:'t39',nom:'Ktronix Ibagué',ci:'Ibagué',reg:'sur'},
+  {id:'t40',nom:'Alkomprar Multicentro',ci:'Ibagué',reg:'sur'},
+  // llanos
+  {id:'t41',nom:'Alkosto Villavicencio',ci:'Villavicencio',reg:'llanos'},
+  {id:'t42',nom:'Éxito Villacentro',ci:'Villavicencio',reg:'llanos'},
+  {id:'t43',nom:'Ktronix Unicentro Villavo',ci:'Villavicencio',reg:'llanos'},
+  {id:'t44',nom:'Alkomprar Primavera',ci:'Villavicencio',reg:'llanos'},
+];
+const NOMBRES=['Carlos Restrepo','Laura Méndez','Andrés Gómez','Diana Castaño','Julián Torres','Paola Rincón',
+'Sebastián Ruiz','Carolina Vega','Mateo Salazar','Valentina Ortiz','Felipe Cárdenas','Daniela Suárez',
+'Camilo Henao','Natalia Pardo','Santiago Lozano','Manuela Acosta','Esteban Quintero','Lina Mejía',
+'Óscar Patiño','Catalina Romero','David Beltrán','Sara Galvis','Juan Cifuentes','Melissa Arango',
+'Nicolás Pineda','Tatiana Ríos','Alejandro Mora','Andrea Forero','Ricardo Solano','Juliana Bernal',
+'Kevin Acevedo','Mariana Duque','Brayan Castillo','Luisa Camargo','Cristian Rojas','Paula Naranjo',
+'Diego Velásquez','Angie Marín','Fabián Ospina','Gabriela Nieto','Iván Cuervo','Karen Zapata',
+'Leonardo Prieto','Michelle Franco','Néstor Aguirre','Paula Cárdenas','Rubén Cortés','Sofía Villamil',
+'Tomás Escobar','Verónica Gil','Wilmer Peña','Ximena Roa','Yeison Cabrera','Zulma Bedoya',
+'Álvaro Muñoz','Bianca Serna','César Otálora','Diana Palacios','Emmanuel Trujillo','Gina Betancur',
+'Harold Cardona','Isabela Osorio','Jorge Barreto','Katherine Luna','Luis Fajardo','Marcela Tovar',
+'Norman Guzmán','Oriana Vásquez','Pablo Restrepo','Rocío Jiménez','Samuel Delgado','Tania Correa'];
+const MARCAS=[
+  {id:'samsung',nom:'Samsung',w:3368,ticket:720000,mora:11.2,trend:0.4},
+  {id:'xiaomi',nom:'Xiaomi',w:2760,ticket:560000,mora:9.4,trend:15.2},
+  {id:'motorola',nom:'Motorola',w:2019,ticket:580000,mora:9.8,trend:12.4},
+  {id:'apple',nom:'Apple',w:1520,ticket:1850000,mora:6.2,trend:8.7},
+  {id:'infinix',nom:'Infinix',w:1182,ticket:490000,mora:13.4,trend:-10.6},
+  {id:'honor',nom:'Honor',w:885,ticket:650000,mora:8.1,trend:9.1},
+  {id:'tecno',nom:'Tecno',w:787,ticket:420000,mora:7.4,trend:-0.3},
+  {id:'realme',nom:'Realme',w:590,ticket:510000,mora:10.2,trend:6.8},
+  {id:'oppo',nom:'Oppo',w:393,ticket:740000,mora:12.8,trend:-7.2},
+  {id:'huawei',nom:'Huawei',w:342,ticket:690000,mora:8.9,trend:-3.1},
+  {id:'vivo',nom:'Vivo',w:295,ticket:680000,mora:9.1,trend:-4.3},
+  {id:'zte',nom:'ZTE',w:156,ticket:360000,mora:7.8,trend:4.2},
+  {id:'poco',nom:'Poco',w:132,ticket:470000,mora:10.9,trend:11.3},
+  {id:'nokia',nom:'Nokia',w:98,ticket:380000,mora:6.1,trend:5.3},
+];
+
+/* ---- funcionarios: cada uno en una tienda (1-2 por tienda) ---- */
+const FUNCIONARIOS=[];
+(function(){let ni=0;
+  TIENDAS.forEach((t,i)=>{const k=(i%3===0)?2:1;
+    for(let j=0;j<k&&ni<NOMBRES.length;j++){
+      FUNCIONARIOS.push({id:'f'+String(ni).padStart(2,'0'),nom:NOMBRES[ni],tienda:t.id,reg:t.reg,perf:rr(0.62,1.4)});ni++;
+    }});
+})();
+
+/* ---- celdas (funcionario × marca) con métricas crudas ---- */
+const CELLS=[];
+FUNCIONARIOS.forEach(f=>{
+  const reg=REGIONALES.find(r=>r.id===f.reg);
+  MARCAS.forEach(m=>{
+    const base=reg.w*m.w*f.perf*rr(0.7,1.3);
+    CELLS.push({f:f.id,t:f.tienda,reg:f.reg,m:m.id,_w:base,_mref:m,_perf:f.perf});
+  });
+});
+/* normalizamos créditos al total objetivo 48.320 */
+const TARGET={creditos:62480,cartera:16.8e9,unidades:12940,pagos:51300,recaudo:5.6e9,sinpagar:6120};
+(function(){
+  let sw=CELLS.reduce((a,c)=>a+c._w,0);
+  CELLS.forEach(c=>{
+    const share=c._w/sw;
+    c.creditos=TARGET.creditos*share;
+    c.cartera =TARGET.cartera *share*rr(0.85,1.15);
+    c.unidades=TARGET.unidades*share*rr(0.8,1.2);
+    c.pagos   =TARGET.pagos   *share*rr(0.85,1.15);
+    c.recaudo =TARGET.recaudo *share*rr(0.85,1.15);
+    c.retanqueo=c.creditos*rr(0.28,0.40);
+    // mora buckets (cartera): al dia 87.1, 1-30 6.6, 31-60 3.9, +60 2.3 con jitter por marca
+    const mf=c._mref.mora/10; // 0.6..1.34
+    const m1=0.066*mf*rr(0.7,1.3), m2=0.039*mf*rr(0.7,1.3), m3=0.023*mf*rr(0.7,1.3);
+    const al=1-m1-m2-m3;
+    c.cAl=c.cartera*al; c.cM1=c.cartera*m1; c.cM2=c.cartera*m2; c.cM3=c.cartera*m3;
+    // canal split (Efecty 44 / Punto Red 28 / Daviplata 16 / PSE 12)
+    c.canal=[0.44,0.28,0.16,0.12].map(p=>c.pagos*p*rr(0.85,1.15));
+    // puntualidad
+    c.puntual=c.pagos*rr(0.62,0.80); c.tardio=c.pagos*rr(0.12,0.24);
+    c.sinpago=TARGET.sinpagar*share*rr(0.8,1.2);
+    const _reg=REGIONALES.find(r=>r.id===c.reg);
+    c.metaCred=c.creditos/_reg.pct*rr(0.95,1.05);
+  });
+  // re-normalizar exactos los grandes totales
+  ['creditos','cartera','unidades','pagos','recaudo'].forEach(k=>{
+    const s=CELLS.reduce((a,c)=>a+c[k],0), f=TARGET[k]/s;
+    CELLS.forEach(c=>c[k]*=f);
+  });
+})();
+
+/* semana shape (S1..S8) real & meta — escala con fracción filtrada */
+const SEM_REAL=[850,1150,1490,1850,2250,2650,2980,3420];
+const SEM_META=[800,1300,1700,2100,2500,2850,3150,3500];
+const MORA_TREND=[14.8,14.6,14.2,13.9,13.4,12.9,12.5,12.1];
+const EVO_HIST=[44200,47600,50900,54100,57300,60100,62480];
+const EVO_PROY=[62480,66200,70100,74300];
+
+/* ============================================================
+   FORMATO
+   ============================================================ */
+const fInt=n=>Math.round(n).toLocaleString('es-CO');
+function fMoney(n){ // $12.4B / $890M / $720.000
+  const a=Math.abs(n);
+  if(a>=1e9)return '$'+(n/1e9).toFixed(1).replace('.0','')+'B';
+  if(a>=1e6)return '$'+(n/1e6).toFixed(0)+'M';
+  if(a>=1e3)return '$'+fInt(n);
+  return '$'+fInt(n);
+}
+const fPct=(n,d=1)=>n.toFixed(d).replace('.0','')+'%';
+function arrow(up){return up?'↑':'↓';}
+
+/* ============================================================
+   ESTADO DE FILTROS
+   ============================================================ */
+const state={reg:'',tienda:'',func:'',marca:''};
+function filtered(){
+  return CELLS.filter(c=>
+    (!state.reg||c.reg===state.reg)&&
+    (!state.tienda||c.t===state.tienda)&&
+    (!state.func||c.f===state.func)&&
+    (!state.marca||c.m===state.marca));
+}
+function sum(arr,k){return arr.reduce((a,c)=>a+(typeof k==='function'?k(c):c[k]),0)}
+function groupSum(arr,key,val){const m={};arr.forEach(c=>{const g=c[key];m[g]=(m[g]||0)+(typeof val==='function'?val(c):c[val])});return m}
+
+/* ============================================================
+   SVG HELPERS
+   ============================================================ */
+function svgLine(series,xlabels,opts={}){
+  const W=opts.w||460,H=opts.h||210,pl=36,pr=14,pt=16,pb=26;
+  const iw=W-pl-pr, ih=H-pt-pb;
+  let ymax=opts.ymax||Math.max(...series.flatMap(s=>s.pts).filter(v=>v!=null))*1.12;
+  let ymin=opts.ymin||0;
+  const X=i=>pl+(iw*i/(xlabels.length-1));
+  const Y=v=>pt+ih-((v-ymin)/(ymax-ymin))*ih;
+  let g='';
+  // grid
+  for(let i=0;i<=4;i++){const y=pt+ih*i/4;g+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#F0F1F3" stroke-width="1"/>`;
+    const v=ymax-(ymax-ymin)*i/4;g+=`<text x="${pl-6}" y="${y+3}" text-anchor="end" font-size="9" fill="#9097A0" font-weight="600">${opts.yfmt?opts.yfmt(v):fInt(v)}</text>`;}
+  series.forEach(s=>{
+    const pts=s.pts.map((v,i)=>v==null?null:[X(i),Y(v)]);
+    const valid=pts.filter(p=>p!=null);
+    if(s.fill&&valid.length){let d=`M${valid[0][0]} ${pt+ih} `+valid.map(p=>`L${p[0]} ${p[1]}`).join(' ')+` L${valid[valid.length-1][0]} ${pt+ih} Z`;
+      g+=`<path d="${d}" fill="${s.fill}"/>`;}
+    let d='',pen=false;
+    pts.forEach(p=>{if(p==null){pen=false;}else{d+=(pen?' L':' M')+p[0]+' '+p[1];pen=true;}});
+    g+=`<path d="${d}" fill="none" stroke="${s.color}" stroke-width="${s.sw||2.4}" stroke-dasharray="${s.dash||''}" stroke-linejoin="round" stroke-linecap="round"/>`;
+    if(s.dots)pts.forEach(p=>{if(p!=null)g+=`<circle cx="${p[0]}" cy="${p[1]}" r="${s.dotr||2.6}" fill="${s.color}"/>`;});
+    if(s.labels)s.pts.forEach((v,i)=>{if(v!=null)g+=`<text x="${X(i)}" y="${Y(v)-7}" text-anchor="middle" font-size="8" fill="#6A7078" font-weight="700">${s.lfmt?s.lfmt(v):fInt(v)}</text>`;});
+  });
+  xlabels.forEach((l,i)=>g+=`<text x="${X(i)}" y="${H-7}" text-anchor="middle" font-size="9" fill="#9097A0" font-weight="600">${l}</text>`);
+  if(opts.hoy!=null){const x=X(opts.hoy);g+=`<line x1="${x}" y1="${pt}" x2="${x}" y2="${pt+ih}" stroke="${opts.hoyc||'#E5A91B'}" stroke-width="1.4" stroke-dasharray="3 3"/><text x="${x}" y="${H-7}" text-anchor="middle" font-size="8.5" fill="#E5A91B" font-weight="800">HOY</text>`;}
+  if(opts.thr!=null){const y=Y(opts.thr);g+=`<line x1="${pl}" y1="${y}" x2="${W-pr}" y2="${y}" stroke="#E0473C" stroke-width="1.2" stroke-dasharray="4 3"/>`;}
+  // ---- interactive layer ----
+  const vfmt=v=>opts.tfmt?opts.tfmt(v):(opts.yfmt?opts.yfmt(v):fInt(v));
+  const guide=`<line class="cguide" x1="0" y1="${pt}" x2="0" y2="${pt+ih}" stroke="#0A0A0A" stroke-width="1.1" stroke-dasharray="3 3" opacity="0"/>`;
+  let hdots='';
+  series.forEach(s=>{ s.pts.forEach((v,i)=>{ if(v!=null&&s.name) hdots+=`<circle class="hdot" data-i="${i}" cx="${X(i)}" cy="${Y(v)}" r="4.6" fill="#fff" stroke="${s.color}" stroke-width="2.6" opacity="0"/>`; }); });
+  let hits='';
+  xlabels.forEach((l,i)=>{
+    const left=i===0?0:(X(i-1)+X(i))/2, right=i===xlabels.length-1?W:(X(i)+X(i+1))/2;
+    const rows=series.filter(s=>s.pts[i]!=null&&s.name).map(s=>({n:s.name,v:vfmt(s.pts[i]),c:s.color}));
+    const tip=JSON.stringify({x:l,rows}).replace(/'/g,'&#39;');
+    hits+=`<rect class="hit" x="${left}" y="0" width="${right-left}" height="${H}" fill="transparent" data-cx="${X(i)}" data-i="${i}" data-tip='${tip}'/>`;
+  });
+  return `<svg class="ichart" viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid meet">${g}${guide}${hdots}${hits}</svg>`;
+}
+function svgDonut(segs,centerN,centerL){
+  const S=188,cx=S/2,cy=S/2,r=69,sw=31;const tot=sum(segs,'v')||1;
+  let a=-Math.PI/2,g='';
+  segs.forEach(s=>{const ang=(s.v/tot)*Math.PI*2,a2=a+ang;
+    const x1=cx+r*Math.cos(a),y1=cy+r*Math.sin(a),x2=cx+r*Math.cos(a2),y2=cy+r*Math.sin(a2);
+    const large=ang>Math.PI?1:0;const pct=Math.round(s.v/tot*100);
+    const tip=JSON.stringify({x:s.label||'',rows:[{n:'Transacciones',v:fInt(s.v),c:s.c},{n:'Participación',v:pct+'%',c:s.c}]}).replace(/'/g,'&#39;');
+    g+=`<path class="dseg" d="M${x1} ${y1} A${r} ${r} 0 ${large} 1 ${x2} ${y2}" fill="none" stroke="${s.c}" stroke-width="${sw}" stroke-linecap="butt" data-tip='${tip}'/>`;a=a2;});
+  g+=`<text x="${cx}" y="${cy-2}" text-anchor="middle" font-size="23" font-weight="800" fill="#0A0A0A">${centerN}</text>`;
+  g+=`<text x="${cx}" y="${cy+16}" text-anchor="middle" font-size="9.5" font-weight="600" fill="#9097A0">${centerL}</text>`;
+  return `<svg class="idonut" viewBox="0 0 ${S} ${S}" style="width:188px;height:188px;flex-shrink:0">${g}</svg>`;
+}
+function svgSpark(pts,color){
+  const W=64,H=20,mx=Math.max(...pts),mn=Math.min(...pts);
+  const X=i=>2+(W-4)*i/(pts.length-1),Y=v=>2+(H-4)*(1-(v-mn)/((mx-mn)||1));
+  let d='M'+pts.map((v,i)=>`${X(i).toFixed(1)} ${Y(v).toFixed(1)}`).join(' L');
+  let dots=pts.map((v,i)=>`<circle cx="${X(i).toFixed(1)}" cy="${Y(v).toFixed(1)}" r="1.4" fill="${color}"/>`).join('');
+  return `<svg viewBox="0 0 ${W} ${H}" style="width:64px;height:20px"><path d="${d}" fill="none" stroke="${color}" stroke-width="1.4"/>${dots}</svg>`;
+}
+
+/* ============================================================
+   PANELES (definición de render)
+   ============================================================ */
+const PANELS=[
+  {id:'p1',n:1,tab:'Dashboard Ejecutivo',title:'Dashboard Ejecutivo',render:renderP1},
+  {id:'p2',n:2,tab:'Cobertura de Red',title:'Cobertura de Red · Puntos de Venta & Asesores',render:renderP2},
+  {id:'p3',n:3,tab:'Estado de Cartera',title:'Estado de Cartera · Salud del Portafolio',render:renderP3},
+  {id:'p4',n:4,tab:'Comportamiento de Pago',title:'Comportamiento de Pago · Análisis de Clientes',render:renderP4},
+  {id:'p5',n:5,tab:'Portafolio de Marcas',title:'Portafolio de Marcas · Análisis de Desempeño',render:renderP5},
+  {id:'p6',n:6,tab:'Procesos en PDV',title:'Procesos en Punto de Venta · Embudo Comercial',render:renderP6},
+  {id:'p7',n:7,tab:'Ciclo de Vida',title:'Ciclo de Vida del Crédito · Visión Operativa & Proyección',render:renderP7},
+];
+
+function shead(title){return `<div class="shead"><div class="lg">CEL<span class="y">YA</span></div><div class="vd"></div><div class="ti">${title}</div><div class="rt"><span class="yr">2026</span><span style="color:#3a3a3a">|</span><span class="up">Actualizado: 2026</span></div></div>`}
+function pfoot(){return `<div class="pfoot"><span>Uso interno · Confidencial · Celya S.A.S.</span><span>celya.co · 2026</span></div>`}
+function kpiCard(lab,val,opts={}){
+  const cls=opts.cls||'';let foot='';
+  if(opts.delta!=null){const up=opts.delta>=0;foot=`<div class="foot"><span class="delta ${up?'up':'dn'}">${arrow(up)} ${up?'+':''}${opts.delta.toFixed(1)}%</span><span class="vs">vs mes anterior</span></div>`}
+  else if(opts.badge){foot=`<span class="badge-al">${opts.badge}</span>`}
+  else if(opts.sub){foot=`<div class="sub">${opts.sub}</div>`}
+  return `<div class="kpi ${cls}"><div class="lab">${lab}</div><div class="val">${val}</div>${foot}</div>`;
+}
+function deltaFor(key,base){ // delta determinista estable por filtro
+  const seed=(state.reg+state.tienda+state.func+state.marca+key).split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+  const r=mulberry32(seed+1)();return base+(r-0.5)*4;
+}
+function jit(key,amp){ // variación pequeña estable por filtro (fracción)
+  const seed=(state.reg+state.tienda+state.func+state.marca+key).split('').reduce((a,c)=>a+c.charCodeAt(0),0);
+  return (mulberry32(seed+7)()-0.5)*amp;
+}
+const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
+
+/* regionales presentes en el filtrado, ordenadas por créditos */
+function regAgg(rows){
+  const cr=groupSum(rows,'reg','creditos');
+  return REGIONALES.filter(r=>cr[r.id]>0).map(r=>({...r,creditos:cr[r.id]}))
+    .sort((a,b)=>b.creditos-a.creditos);
+}
+
+/* ===================== HOJA 1 · EJECUTIVO ===================== */
+function renderP1(){
+  const rows=filtered();
+  const creditos=sum(rows,'creditos'), cartera=sum(rows,'cartera'),
+        unidades=sum(rows,'unidades'), retq=sum(rows,'retanqueo'),
+        tasaRet=creditos? retq/creditos*100:0;
+  const kpis=`<div class="kpis">
+    ${kpiCard('Créditos Activos',fInt(creditos),{delta:deltaFor('c1',6.2)})}
+    ${kpiCard('Cartera Vigente',fMoney(cartera)+' <small>COP</small>',{delta:deltaFor('c2',3.1)})}
+    ${kpiCard('Unidades Financiadas',fInt(unidades),{delta:deltaFor('c3',-1.4),cls:'r'})}
+    ${kpiCard('Tasa de Retanqueo',Math.round(tasaRet)+'<span class="pct">%</span>',{delta:deltaFor('c4',2.1),cls:'g'})}
+  </div>`;
+
+  // créditos por regional (barra horizontal con meta)
+  const ra=regAgg(rows);const maxC=Math.max(...ra.map(r=>r.creditos),1);
+  const meta=ra.length?Math.round(sum(ra,'creditos')/ra.length*0.78):4000;
+  let barsHTML='';
+  ra.forEach(r=>{const wp=r.creditos/maxC*100;const over=r.creditos>=meta;
+    barsHTML+=`<div class="hbrow"><div class="hl"><div class="n">${r.nom}</div><div class="c">${r.ci}</div></div>
+      <div class="hbtrack"><div class="hbfill" style="width:${wp}%"></div></div>
+      <div class="hbval">${fInt(r.creditos)} ${over?'<span style="color:var(--green)">●</span>':''}</div></div>`;});
+  const metaX=(meta/maxC*100);
+  const card1=`<div class="card"><h3>Créditos por Regional</h3><div class="csub">Aprobados vs meta</div>
+    <div class="legend"><span><i style="background:var(--bar)"></i>Créditos Aprobados</span><span><span class="dash"></span>Meta</span></div>
+    <div style="position:relative">${barsHTML}
+      <div style="position:relative;height:0"><div class="meta-ln" style="left:calc(118px + 10px + (100% - 118px - 10px - 56px - 10px)*${metaX/100});top:-${ra.length*43+4}px;height:${ra.length*43}px"></div></div>
+    </div>
+    <div style="text-align:center;font-size:9.5px;font-weight:700;color:#444;margin-top:4px">META: ${fInt(meta)}</div></div>`;
+
+  // tendencia semanal
+  const frac=creditos/TARGET.creditos;
+  const real=SEM_REAL.map(v=>v*frac), metaS=SEM_META.map(v=>v*frac);
+  const card2=`<div class="card"><h3>Tendencia Semanal</h3><div class="csub">Semanas 1–8</div>
+    <div class="legend"><span><span class="ln"></span>Real</span><span><span class="dash"></span>Meta</span></div>
+    ${svgLine([
+      {pts:metaS,color:'#1a1a1a',dash:'5 4',sw:1.6,name:'Meta'},
+      {pts:real,color:'var(--bar-d)',sw:2.6,fill:'var(--bar-soft)',dots:true,labels:true,name:'Real'}
+    ],['S1','S2','S3','S4','S5','S6','S7','S8'],{h:230})}</div>`;
+
+  // estado de regionales
+  let estHTML='';
+  ra.forEach(r=>{const pct=Math.round(r.creditos/(meta||1)*100);
+    estHTML+=`<div class="prow"><div class="top"><div class="nm">${r.nom}<small>${r.ci}</small></div>
+      <div class="pv" style="color:${pct>=100?'var(--green)':pct>=80?'var(--amber)':'var(--red)'}">${pct}%</div></div>
+      <div class="ptrack"><div class="pfill" style="width:${Math.min(pct,100)}%;background:${pct>=100?'var(--bar)':pct>=80?'var(--bar)':'#E8C15A'}"></div></div></div>`;});
+  const card3=`<div class="card"><h3>Estado de Regionales</h3><div class="csub">% de meta alcanzado</div>${estHTML||'<div style="color:var(--muted2);font-size:12px;padding:20px 0;text-align:center">Sin datos para el filtro</div>'}</div>`;
+
+  return shead('Dashboard Operativo')+kpis+`<div class="grid3">${card1}${card2}${card3}</div>`+pfoot();
+}
+
+/* ===================== HOJA 2 · COBERTURA DE RED ===================== */
+function renderP2(){
+  const rows=filtered();
+  const tiendas=new Set(rows.map(c=>c.t)), funcs=new Set(rows.map(c=>c.f));
+  const cobertura= (regAgg(rows).length? Math.round(sum(rows,'creditos')/(regAgg(rows).reduce((a,r)=>a+r.meta,0)||1)*100):0);
+  const cob=Math.min(98,Math.max(40,Math.round(rr(72,80)+ (sum(rows,'creditos')/TARGET.creditos)*6 )));
+  const sinAct=Math.max(0,Math.round(TIENDAS.length*0.0 + (state.tienda||state.func?0:94*(tiendas.size/26))));
+  const kpis=`<div class="kpis">
+    ${kpiCard('Puntos de Venta Activos',fInt(tiendas.size),{delta:deltaFor('r1',4.8)})}
+    ${kpiCard('Asesores en Campo',fInt(funcs.size),{delta:deltaFor('r2',-2.1),cls:'r'})}
+    ${kpiCard('Cobertura de Meta',cob+'<span class="pct">%</span>',{delta:deltaFor('r3',3.4),cls:'g'})}
+    ${kpiCard('Puntos sin Actividad',fInt(sinAct),{delta:deltaFor('r4',-11.2),cls:'r'})}
+  </div>`;
+
+  // ranking puntos de venta (por créditos)
+  const cr=groupSum(rows,'t','creditos');
+  const rank=Object.keys(cr).map(t=>{const ti=TIENDAS.find(x=>x.id===t);return{...ti,creditos:cr[t]}})
+    .sort((a,b)=>b.creditos-a.creditos).slice(0,10);
+  const maxR=rank.length?rank[0].creditos:1;
+  let trows='';rank.forEach((t,i)=>{const cump=Math.round(60+(t.creditos/maxR)*72);
+    const pc=cump>=100?'g':cump>=80?'a':'r';
+    trows+=`<tr><td><span class="rk ${i>2?'x':''}">${i+1}</span></td>
+      <td><span class="nm">${t.nom}</span></td><td class="ci">${t.ci}</td>
+      <td style="font-weight:700">${fInt(t.creditos*0.012*100/100*1)/1}</td>
+      <td><span class="pill ${pc}">${cump}%</span></td></tr>`;});
+  // recalcular créditos mostrados como entero
+  trows='';rank.forEach((t,i)=>{const cump=Math.round(60+(t.creditos/maxR)*72);const pc=cump>=100?'g':cump>=80?'a':'r';
+    trows+=`<tr><td><span class="rk ${i>2?'x':''}">${i+1}</span></td><td><span class="nm">${t.nom}</span></td><td class="ci">${t.ci}</td><td style="font-weight:700">${fInt(t.creditos/40)}</td><td><span class="pill ${pc}">${cump}%</span></td></tr>`;});
+  const card1=`<div class="card"><h3>Ranking de Puntos de Venta</h3><div class="csub">Top 10 por créditos generados</div>
+    <table><thead><tr><th>Rank</th><th>Nombre del Punto</th><th>Ciudad</th><th>Créditos</th><th>Cumpl. %</th></tr></thead>
+    <tbody>${trows||'<tr><td colspan="5" style="text-align:center;color:var(--muted2);padding:20px">Sin datos</td></tr>'}</tbody></table></div>`;
+
+  // cumplimiento por regional
+  const ra=regAgg(rows);let cumpHTML='';
+  ra.forEach(r=>{const pct=Math.round(60+(r.creditos/Math.max(...ra.map(x=>x.creditos),1))*72);
+    const dl=deltaFor('cr'+r.id,2.5);
+    cumpHTML+=`<div class="prow"><div class="top"><div class="nm">${r.nom}<small>${r.ci}</small></div>
+      <div class="pv" style="color:${pct>=100?'var(--green)':pct>=80?'var(--amber)':'var(--red)'}">${pct}%</div></div>
+      <div class="ptrack"><div class="pfill" style="width:${Math.min(pct,100)}%;background:${pct>=80?'var(--bar)':'var(--red)'}"></div></div>
+      <div class="meta-d">${dl>=0?'+':''}${dl.toFixed(1)}% vs mes anterior</div></div>`;});
+  const card2=`<div class="card"><h3>Cumplimiento de Meta por Regional</h3><div class="csub">Avance sobre meta comercial</div>${cumpHTML||'<div style="color:var(--muted2);font-size:12px;padding:20px 0;text-align:center">Sin datos</div>'}</div>`;
+
+  // semaforo
+  const tot=tiendas.size;
+  const cumplen=Math.round(tot*0.68), riesgo=Math.round(tot*0.24), bajo=tot-cumplen-riesgo;
+  const card3=`<div class="card"><h3>Semáforo de Puntos de Venta</h3><div class="csub">Clasificación por rendimiento</div>
+    <div class="sem g"><div class="lab">Cumplen Meta</div><div class="big">${fInt(cumplen)} <small>puntos</small></div><div class="d">+${deltaFor('s1',4.2).toFixed(1)}% vs anterior</div></div>
+    <div class="sem a"><div class="lab">En riesgo (80–99%)</div><div class="big">${fInt(Math.max(riesgo,0))} <small>puntos</small></div><div class="d">${deltaFor('s2',-1.1).toFixed(1)}% vs anterior</div></div>
+    <div class="sem r"><div class="lab">Bajo rendimiento (&lt;80%)</div><div class="big">${fInt(Math.max(bajo,0))} <small>puntos</small></div><div class="d">${deltaFor('s3',-2.3).toFixed(1)}% vs anterior</div></div></div>`;
+
+  return shead('Cobertura de Red · Puntos de Venta & Asesores')+kpis+`<div class="grid3">${card1}${card2}${card3}</div>`+pfoot();
+}
+
+/* ===================== HOJA 3 · ESTADO DE CARTERA ===================== */
+function renderP3(){
+  const rows=filtered();
+  const total=sum(rows,'cartera'), al=sum(rows,'cAl'),
+        m1=sum(rows,'cM1'),m2=sum(rows,'cM2'),m3=sum(rows,'cM3'),
+        mora=m1+m2+m3, prox=Math.round(sum(rows,'creditos')*0.0258);
+  const kpis=`<div class="kpis">
+    ${kpiCard('Cartera Total',fMoney(total)+' <small>COP</small>',{delta:deltaFor('k1',3.1)})}
+    ${kpiCard('Cartera al Día',fMoney(al)+' <small>COP</small>',{sub:`<b style="color:var(--green);font-weight:800">${fPct(total?al/total*100:0)}</b> del portafolio`})}
+    ${kpiCard('Cartera en Mora',fMoney(mora)+' <small>COP</small>',{cls:'r',sub:`<b style="color:var(--red);font-weight:800">${fPct(total?mora/total*100:0)}</b> · ${deltaFor('k3',-0.8).toFixed(1)}% vs mes ant.`})}
+    ${kpiCard('Próximos a Vencer',fInt(prox),{badge:'⚠ ALERTA',cls:''})}
+  </div>`;
+  // override 4th kpi sub line
+  // distribución de mora por rango
+  const buckets=[['Al día',al,'al'],['Mora 1–30 días',m1,'mo'],['Mora 31–60 días',m2,'mo'],['Mora +60 días',m3,'mo']];
+  const maxB=Math.max(...buckets.map(b=>b[1]),1);let distHTML='';
+  buckets.forEach(b=>{const wp=b[1]/maxB*100;
+    distHTML+=`<div class="hbrow"><div class="hl"><div class="n">${b[0]}</div><div class="c">${fPct(total?b[1]/total*100:0)}</div></div>
+      <div class="hbtrack"><div class="hbfill" style="width:${wp}%;background:${b[2]==='al'?'var(--bar)':'var(--red)'}"></div></div>
+      <div class="hbval">${fMoney(b[1])}</div></div>`;});
+  const card1=`<div class="card"><h3>Distribución de Mora por Rango</h3><div class="csub">Cartera total ${fMoney(total)} COP</div>${distHTML}</div>`;
+
+  // mora por regional
+  const ra=regAgg(rows);let mrHTML='';
+  ra.forEach(r=>{const rr2=rows.filter(c=>c.reg===r.id);const cAl=sum(rr2,'cAl'),cMo=sum(rr2,'cM1')+sum(rr2,'cM2')+sum(rr2,'cM3');const tt=cAl+cMo;const pct=tt?cMo/tt*100:0;
+    const wAl=tt?cAl/tt*100:0,wMo=tt?cMo/tt*100:0;
+    mrHTML+=`<div class="mrow"><div class="mtop"><div class="mnm">${r.nom}<small>${r.ci}</small></div>
+      <div class="mpct" style="color:${pct<10?'var(--green)':pct<13?'var(--amber)':'var(--red)'}">${fPct(pct)}</div></div>
+      <div class="mbar"><div class="bb al" style="width:${Math.max(wAl,14)}%"><span class="bl">${fMoney(cAl)}</span></div>
+      <div class="bb mo" style="width:${Math.max(wMo,12)}%"><span class="bl">${fMoney(cMo)}</span></div></div></div>`;});
+  const card2=`<div class="card"><h3>Mora por Regional</h3><div class="csub">Concentración de riesgo</div>
+    <div class="legend"><span><i style="background:var(--bar)"></i>Cartera al día</span><span><i style="background:var(--red)"></i>Cartera en mora</span></div>${mrHTML||'<div style="color:var(--muted2);font-size:12px;padding:20px 0;text-align:center">Sin datos</div>'}</div>`;
+
+  // proximos a vencer + tendencia mora
+  const c1=Math.round(prox*0.33),c2=prox-c1;
+  const v1=mora*0.21,v2=mora*0.43,vt=mora*0.64;
+  const listH=`<div class="lrow"><div class="lc"></div><div class="lt">Vencen en <b>1–7 días</b></div><div class="lv">${fInt(c1)} <small>créditos</small></div><div class="lv">${fMoney(v1)} <small>COP</small></div></div>
+    <div class="lrow"><div class="lc"></div><div class="lt">Vencen en <b>8–15 días</b></div><div class="lv">${fInt(c2)} <small>créditos</small></div><div class="lv">${fMoney(v2)} <small>COP</small></div></div>
+    <div class="lrow tot"><div class="lc r"></div><div class="lt"><b>Total en riesgo</b></div><div class="lv">${fInt(prox)} <small>créditos</small></div><div class="lv">${fMoney(vt)} <small>COP</small></div></div>`;
+  const card3=`<div class="card"><h3>Próximos a Vencer</h3><div class="csub">Ventana de 15 días</div>${listH}
+    <div style="margin-top:14px"><h3 style="font-size:12px">Tendencia de Mora</h3><div class="csub">8 semanas · umbral de alerta 15%</div>
+    ${svgLine([{pts:MORA_TREND,color:'#E0473C',sw:2.4,fill:'rgba(224,71,60,.08)',dots:true,labels:true,lfmt:v=>v+'%',name:'Mora'}],['S1','S2','S3','S4','S5','S6','S7','S8'],{h:172,ymax:20,ymin:0,thr:15,yfmt:v=>Math.round(v)+'%',tfmt:v=>v.toFixed(1)+'%'})}</div></div>`;
+
+  return shead('Estado de Cartera · Salud del Portafolio')+kpis+`<div class="grid3">${card1}${card2}${card3}</div>`+pfoot();
+}
+
+/* ===================== HOJA 4 · COMPORTAMIENTO DE PAGO ===================== */
+function renderP4(){
+  const rows=filtered();
+  const pagos=sum(rows,'pagos'), recaudo=sum(rows,'recaudo'),
+        punt=sum(rows,'puntual'), sinp=sum(rows,'sinpago');
+  const puntPct=pagos?punt/pagos*100:0;
+  const kpis=`<div class="kpis">
+    ${kpiCard('Pagos Recibidos Mes',fInt(pagos),{delta:deltaFor('p1',5.3)})}
+    ${kpiCard('Valor Recaudado',fMoney(recaudo)+' <small>COP</small>',{delta:deltaFor('p2',2.8)})}
+    ${kpiCard('Clientes Puntuales',puntPct.toFixed(1)+'<span class="pct">%</span>',{delta:deltaFor('p3',1.9),cls:'g'})}
+    ${kpiCard('Clientes Sin Pagar',fInt(sinp),{cls:'r',sub:'alerta +30 días'})}
+  </div>`;
+  // canales (donut)
+  const canalT=[0,1,2,3].map(i=>sum(rows,c=>c.canal[i]));
+  const canalDef=[['Efecty','#F2CB52'],['Punto Red','#1A1A1A'],['Daviplata','#7A7F87'],['PSE','#C9CDD3']];
+  const tot=canalT.reduce((a,b)=>a+b,0)||1;
+  const segs=canalDef.map((d,i)=>({label:d[0],v:canalT[i],c:d[1]}));
+  let dleg='';canalDef.forEach((d,i)=>{dleg+=`<div class="dlrow"><i style="background:${d[1]}"></i><div class="dn">${d[0]}<small>${fInt(canalT[i])} transacciones</small></div><div class="dp">${Math.round(canalT[i]/tot*100)}%</div></div>`;});
+  const card1=`<div class="card"><h3>Canales de Pago</h3><div class="csub">Distribución de transacciones</div>
+    <div class="donutwrap">${svgDonut(segs,fInt(pagos),'transacciones')}<div class="dlegend">${dleg}</div></div></div>`;
+
+  // frecuencia de pago por regional (stacked)
+  const ra=regAgg(rows);let frec='';
+  ra.forEach(r=>{const rr2=rows.filter(c=>c.reg===r.id);const pg=sum(rr2,'pagos')||1;
+    const p=sum(rr2,'puntual')/pg*100, t=sum(rr2,'tardio')/pg*100, s=Math.max(0,100-p-t);
+    frec+=`<div style="margin:9px 0"><div style="font-size:11.5px;font-weight:700;margin-bottom:4px">${r.nom}</div>
+      <div style="display:flex;height:18px;border-radius:5px;overflow:hidden;font-size:9.5px;font-weight:800">
+        <div style="width:${p}%;background:var(--bar);color:#5a4408;display:flex;align-items:center;justify-content:center">${Math.round(p)}%</div>
+        <div style="width:${t}%;background:#E8A300;color:#fff;display:flex;align-items:center;justify-content:center">${t>8?Math.round(t)+'%':''}</div>
+        <div style="width:${s}%;background:var(--red);color:#fff;display:flex;align-items:center;justify-content:center">${s>8?Math.round(s)+'%':''}</div></div></div>`;});
+  const card2=`<div class="card"><h3>Frecuencia de Pago</h3><div class="csub">Puntual vs Tardío vs Sin pagar</div>
+    <div class="legend"><span><i style="background:var(--bar)"></i>Puntual</span><span><i style="background:#E8A300"></i>Tardío</span><span><i style="background:var(--red)"></i>Sin pagar</span></div>
+    ${frec||'<div style="color:var(--muted2);font-size:12px;padding:14px 0;text-align:center">Sin datos</div>'}
+    <div class="trio"><div class="tstat g"><div class="l">Pagan puntual</div><div class="v">${puntPct.toFixed(1)}%</div></div>
+    <div class="tstat a"><div class="l">Pagan con retraso</div><div class="v">${(pagos?sum(rows,'tardio')/pagos*100:0).toFixed(1)}%</div></div>
+    <div class="tstat r"><div class="l">No han pagado</div><div class="v">${(100-puntPct-(pagos?sum(rows,'tardio')/pagos*100:0)).toFixed(1)}%</div></div></div></div>`;
+
+  // calendario + alertas
+  const seedC=mulberry32(99+rows.length);
+  const dias=['LUN','MAR','MIÉ','JUE','VIE','SÁB','DOM'];
+  let cal=dias.map(d=>`<div class="ch">${d}</div>`).join('');
+  for(let i=1;i<=28;i++){const lvl=seedC();const cls=lvl>0.72?'hi':lvl>0.4?'me':'lo';const dot=lvl>0.82?'<span class="dot"></span>':'';
+    cal+=`<div class="cd ${cls}">${i}${dot}</div>`;}
+  const al1=Math.round(sinp*0.44),al2=Math.round(sinp*0.29),al3=sinp-al1-al2;
+  const card3=`<div class="card"><h3>Días con Mayor Volumen de Pago</h3><div class="csub">Intensidad de recaudo por día</div>
+    <div class="cal">${cal}</div>
+    <div class="calleg"><span><i style="background:var(--bar-soft)"></i>Bajo</span><span><i style="background:#F6DB91"></i>Medio</span><span><i style="background:var(--bar)"></i>Alto</span><span><i style="background:#1a1a1a;border-radius:50%"></i>Mayor volumen</span></div>
+    <div style="margin-top:14px"><h3 style="font-size:12px">Alertas · Clientes Sin Pago</h3><div class="csub">Seguimiento de cobranza</div>
+      <div class="lrow"><div class="lc"></div><div class="lt">Sin pago <b>30–45 días</b></div><div class="lv">${fInt(al1)} <small>clientes</small></div><div class="lv">${fMoney(recaudo*0.21)} <small>COP</small></div></div>
+      <div class="lrow"><div class="lc a"></div><div class="lt">Sin pago <b>46–60 días</b></div><div class="lv">${fInt(al2)} <small>clientes</small></div><div class="lv">${fMoney(recaudo*0.15)} <small>COP</small></div></div>
+      <div class="lrow"><div class="lc r"></div><div class="lt">Sin pago <b>+60 días</b></div><div class="lv">${fInt(Math.max(al3,0))} <small>clientes</small></div><div class="lv">${fMoney(recaudo*0.13)} <small>COP</small></div></div></div></div>`;
+
+  return shead('Comportamiento de Pago · Análisis de Clientes')+kpis+`<div class="grid3">${card1}${card2}${card3}</div>`+pfoot();
+}
+
+/* ===================== HOJA 5 · PORTAFOLIO DE MARCAS ===================== */
+function renderP5(){
+  const rows=filtered();
+  const cr=groupSum(rows,'m','creditos');
+  const present=MARCAS.filter(m=>cr[m.id]>0);
+  const totC=sum(rows,'creditos')||1;
+  const lider=present.slice().sort((a,b)=>cr[b.id]-cr[a.id])[0];
+  const mejor=present.slice().sort((a,b)=>a.mora-b.mora)[0];
+  const ticketProm=present.length? sum(present,m=>m.ticket*cr[m.id])/sum(present,m=>cr[m.id]):0;
+  const kpis=`<div class="kpis">
+    ${kpiCard('Marcas Activas',fInt(present.length)+' <small>marcas</small>',{sub:present.slice(0,3).map(m=>m.nom).join(', ')+(present.length>3?' y más':'')})}
+    ${kpiCard('Ticket Promedio',fMoney(ticketProm)+' <small>COP</small>',{delta:deltaFor('m2',4.2)})}
+    ${kpiCard('Marca Mayor Volumen',lider?lider.nom:'—',{badge:lider?Math.round(cr[lider.id]/totC*100)+'% LÍDER':''})}
+    ${kpiCard('Marca Menor Mora',mejor?mejor.nom:'—',{cls:'g',sub:mejor?`<b style="color:var(--green)">${mejor.mora}%</b> · mejor pagador`:''})}
+  </div>`;
+
+  // participación por marca
+  const sorted=present.slice().sort((a,b)=>cr[b.id]-cr[a.id]);
+  const maxP=sorted.length?cr[sorted[0].id]:1;let part='';
+  sorted.forEach(m=>{const wp=cr[m.id]/maxP*100;
+    part+=`<div class="hbrow"><div class="hl"><div class="n">${m.nom}</div><div class="c">${fPct(cr[m.id]/totC*100)}</div></div>
+      <div class="hbtrack"><div class="hbfill" style="width:${wp}%"></div></div><div class="hbval">${fInt(cr[m.id])}</div></div>`;});
+  const card1=`<div class="card"><h3>Participación por Marca</h3><div class="csub">Créditos financiados</div>${part||'<div style="color:var(--muted2);font-size:12px;padding:20px 0;text-align:center">Sin datos</div>'}</div>`;
+
+  // ticket vs mora (tabla con sparkline)
+  let trows='';sorted.forEach(m=>{const pc=m.mora<8?'g':m.mora<11?'a':'r';
+    const sp=Array.from({length:4},(_,i)=>m.mora+(mulberry32(m.id.length+i*7)()-0.5)*3);
+    trows+=`<tr><td><span class="nm">${m.nom}</span></td><td style="font-weight:700">${fMoney(m.ticket)}</td>
+      <td><span class="pill ${pc}">${m.mora}%</span></td><td>${svgSpark(sp,m.trend>=0?'#1E9E57':'#E0473C')}</td></tr>`;});
+  const card2=`<div class="card"><h3>Ticket Promedio vs Tasa de Mora</h3><div class="csub">Por marca · tendencia 4 meses</div>
+    <table><thead><tr><th>Marca</th><th>Ticket</th><th>Mora %</th><th>Tendencia</th></tr></thead><tbody>${trows||'<tr><td colspan="4" style="text-align:center;color:var(--muted2);padding:20px">Sin datos</td></tr>'}</tbody></table></div>`;
+
+  // crecimiento vs declive + oportunidad
+  const up=present.filter(m=>m.trend>1).sort((a,b)=>b.trend-a.trend);
+  const dn=present.filter(m=>m.trend<-1).sort((a,b)=>a.trend-b.trend);
+  const est=present.filter(m=>m.trend>=-1&&m.trend<=1);
+  const upH=up.map(m=>`<div class="grow"><span class="gn">${m.nom}</span><span class="gv">+${m.trend.toFixed(1)}%</span></div>`).join('')||'<div class="grow"><span class="gn" style="color:var(--muted2)">—</span></div>';
+  const dnH=dn.map(m=>`<div class="grow"><span class="gn">${m.nom}</span><span class="gv">${m.trend.toFixed(1)}%</span></div>`).join('')||'<div class="grow"><span class="gn" style="color:var(--muted2)">—</span></div>';
+  const card3=`<div class="card"><h3>Marcas en Crecimiento vs Declive</h3><div class="csub">Variación mes a mes</div>
+    <div class="gcols"><div class="gcol up"><div class="gh">↑ Creciendo</div>${upH}</div><div class="gcol dn"><div class="gh">↓ Bajando</div>${dnH}</div></div>
+    <div class="estables"><b>Estables:</b> ${est.map(m=>m.nom).join(', ')||'—'} <span style="margin-left:auto">↔</span></div>
+    <div style="margin-top:13px"><h3 style="font-size:12px">Oportunidad de Portafolio</h3>
+      <div class="opp"><div class="ot">Segmento &lt;$500K · Subatendido</div><div class="od">Tecno y Nokia tienen mora baja y ticket accesible. Potencial de crecimiento sin riesgo.</div></div>
+      <div class="opp"><div class="ot">Segmento &gt;$700K · Alto riesgo</div><div class="od">Oppo e Infinix concentran mora alta. Revisar condiciones de aprobación.</div></div>
+      <div class="opp"><div class="ot">Retanqueo por marca · Samsung lidera</div><div class="od">34% de clientes Samsung han financiado más de una vez.</div></div></div></div>`;
+
+  return shead('Portafolio de Marcas · Análisis de Desempeño')+kpis+`<div class="grid3">${card1}${card2}${card3}</div>`+pfoot();
+}
+
+/* ===================== HOJA 6 · PROCESOS EN PUNTO DE VENTA ===================== */
+const CAUS_INV=[
+  ['Reportado en centrales de riesgo',0.34],
+  ['Capacidad de pago insuficiente',0.26],
+  ['Documentación incompleta',0.18],
+  ['Score crediticio bajo',0.13],
+  ['No cumple política interna',0.09],
+];
+const CAUS_NC=[
+  ['Cliente desistió · no aceptó condiciones',0.31],
+  ['Cuota o tasa considerada alta',0.24],
+  ['Prefirió otra financiera',0.19],
+  ['No presentó documentos finales',0.15],
+  ['Producto agotado · sin inventario',0.11],
+];
+function renderP6(){
+  const rows=filtered();
+  const efectivos=sum(rows,'creditos'); // ventas efectivas (crédito concretado)
+  // tasas del proceso, estables por filtro
+  const rViab =clamp(0.781+jit('viab',0.05),0.70,0.88);
+  const rCierre=clamp(0.823+jit('cier',0.05),0.72,0.92);
+  const rEfec =clamp(0.962+jit('efec',0.03),0.92,0.99);
+  const cerrados = efectivos/rEfec;
+  const viables  = cerrados/rCierre;
+  const solicitudes = viables/rViab;
+  const noViables = solicitudes-viables;
+  const noCerrados= viables-cerrados;
+  const efGlobal = solicitudes? efectivos/solicitudes*100:0;
+
+  const kpis=`<div class="kpis">
+    ${kpiCard('Solicitudes Procesadas',fInt(solicitudes),{delta:deltaFor('pv1',5.6)})}
+    ${kpiCard('Tasa de Viabilidad',fPct(rViab*100)+'',{delta:deltaFor('pv2',2.4),cls:'g'})}
+    ${kpiCard('Tasa de Cierre',fPct(rCierre*100)+'',{delta:deltaFor('pv3',1.7),cls:'g'})}
+    ${kpiCard('Efectividad Global',fPct(efGlobal)+'',{delta:deltaFor('pv4',-0.9),cls:''})}
+  </div>`;
+
+  // ---- Card 1: embudo del proceso ----
+  const stages=[
+    ['Solicitudes Recibidas',solicitudes,100,''],
+    ['Viables / Aprobadas',viables,rViab*100,`-${fPct((1-rViab)*100)}`],
+    ['Créditos Cerrados',cerrados,solicitudes?cerrados/solicitudes*100:0,`-${fPct((1-rCierre)*100)}`],
+    ['Ventas Efectivas',efectivos,efGlobal,`-${fPct((1-rEfec)*100)}`],
+  ];
+  const maxF=stages[0][1];let fun='';
+  stages.forEach((s,i)=>{const wp=Math.max(s[1]/maxF*100,20);
+    const tcol=`hsl(45,${86-i*10}%,${60-i*9}%)`;
+    const tip=JSON.stringify({x:s[0],rows:[{n:'Cantidad',v:fInt(s[1]),c:tcol},{n:'% de solicitudes',v:fPct(s[2]),c:tcol}]}).replace(/'/g,'&#39;');
+    if(i>0)fun+=`<div class="fconv">↓ ${s[3]}</div>`;
+    fun+=`<div class="fstage"><div class="fl">${s[0]}</div>
+      <div class="fbarwrap"><div class="fbar" style="width:${wp}%;background:${tcol};color:${i>2?'#fff':'#1a1a1a'}" data-tip='${tip}'>${fInt(s[1])}</div></div>
+      <div class="fr"><div class="fp">${fPct(s[2])}</div></div></div>`;});
+  const card1=`<div class="card"><h3>Embudo del Proceso Comercial</h3><div class="csub">De la solicitud a la venta efectiva · pasa el cursor</div><div class="funnel">${fun}</div>
+    <div class="trio" style="margin-top:16px">
+      <div class="tstat r"><div class="l">No Viables</div><div class="v">${fInt(noViables)}</div></div>
+      <div class="tstat a"><div class="l">Viables No Cerrados</div><div class="v">${fInt(noCerrados)}</div></div>
+      <div class="tstat g"><div class="l">Cerrados Efectivos</div><div class="v">${fInt(efectivos)}</div></div>
+    </div></div>`;
+
+  // ---- Card 2: causales de inviabilidad ----
+  const invRows=CAUS_INV.map((c,i)=>{const w=c[1]*(1+jit('inv'+i,0.10));return[c[0],w]});
+  const invTot=invRows.reduce((a,c)=>a+c[1],0);
+  const invData=invRows.map(c=>[c[0],c[1]/invTot]);
+  const maxInv=Math.max(...invData.map(c=>c[1]),0.01);
+  let invHTML='';
+  invData.forEach(c=>{const val=noViables*c[1];const wp=c[1]/maxInv*100;
+    const tip=JSON.stringify({x:c[0],rows:[{n:'Casos',v:fInt(val),c:'#E0473C'},{n:'Participación',v:fPct(c[1]*100),c:'#E0473C'}]}).replace(/'/g,'&#39;');
+    invHTML+=`<div class="hbrow" data-tip='${tip}'><div class="hl"><div class="n">${c[0]}</div><div class="c">${fPct(c[1]*100)} del total</div></div>
+      <div class="hbtrack"><div class="hbfill" style="width:${wp}%;background:var(--red)"></div></div>
+      <div class="hbval">${fInt(val)}</div></div>`;});
+  const card2=`<div class="card"><h3>Causales de Inviabilidad</h3><div class="csub">Por qué no se aprueba · total ${fInt(noViables)} solicitudes</div>${invHTML}</div>`;
+
+  // ---- Card 3: causales de no cierre / no aceptación ----
+  const ncRows=CAUS_NC.map((c,i)=>{const w=c[1]*(1+jit('nc'+i,0.10));return[c[0],w]});
+  const ncTot=ncRows.reduce((a,c)=>a+c[1],0);
+  const ncData=ncRows.map(c=>[c[0],c[1]/ncTot]);
+  const maxNc=Math.max(...ncData.map(c=>c[1]),0.01);
+  let ncHTML='';
+  ncData.forEach(c=>{const val=noCerrados*c[1];const wp=c[1]/maxNc*100;
+    const tip=JSON.stringify({x:c[0],rows:[{n:'Casos',v:fInt(val),c:'#E8A300'},{n:'Participación',v:fPct(c[1]*100),c:'#E8A300'}]}).replace(/'/g,'&#39;');
+    ncHTML+=`<div class="hbrow" data-tip='${tip}'><div class="hl"><div class="n">${c[0]}</div><div class="c">${fPct(c[1]*100)} del total</div></div>
+      <div class="hbtrack"><div class="hbfill" style="width:${wp}%;background:#E8A300"></div></div>
+      <div class="hbval">${fInt(val)}</div></div>`;});
+  const card3=`<div class="card"><h3>Causales de No Cierre · No Aceptación</h3><div class="csub">Viables que no cerraron · total ${fInt(noCerrados)} créditos</div>${ncHTML}</div>`;
+
+  // ---- Card 4: efectividad por regional ----
+  const baseConv=rViab*rCierre*rEfec;
+  const cr=groupSum(rows,'reg','creditos');
+  const ra=REGIONALES.filter(r=>cr[r.id]>0).map(r=>({...r,ef:cr[r.id]})).sort((a,b)=>b.ef-a.ef);
+  let effHTML='';
+  ra.forEach(r=>{const conv=clamp(baseConv+jit('cv'+r.id,0.09),0.48,0.80);const pct=conv*100;
+    const sol=r.ef/conv;const dl=deltaFor('ef'+r.id,2.1);
+    const tip=JSON.stringify({x:r.nom,rows:[{n:'Solicitudes',v:fInt(sol),c:'#E0A82C'},{n:'Efectivas',v:fInt(r.ef),c:'#1E9E57'},{n:'Conversión',v:fPct(pct),c:'#1E9E57'}]}).replace(/'/g,'&#39;');
+    effHTML+=`<div class="prow" data-tip='${tip}'><div class="top"><div class="nm">${r.nom}<small>${r.ci}</small></div>
+      <div class="pv" style="color:${pct>=68?'var(--green)':pct>=60?'var(--amber)':'var(--red)'}">${fPct(pct)}</div></div>
+      <div class="ptrack"><div class="pfill" style="width:${Math.min(pct,100)}%;background:${pct>=60?'var(--bar)':'#E8C15A'}"></div></div>
+      <div class="meta-d">${fInt(r.ef)} efectivas de ${fInt(sol)} solicitudes · ${dl>=0?'+':''}${dl.toFixed(1)}% vs mes ant.</div></div>`;});
+  const card4=`<div class="card"><h3>Efectividad por Regional</h3><div class="csub">Conversión solicitud → venta efectiva</div>${effHTML||'<div style="color:var(--muted2);font-size:12px;padding:20px 0;text-align:center">Sin datos</div>'}</div>`;
+
+  // ---- Card 5: puntos con mayor conversión ----
+  const crt=groupSum(rows,'t','creditos');
+  const rank=Object.keys(crt).map(t=>{const ti=TIENDAS.find(x=>x.id===t);const conv=clamp(baseConv+jit('cvt'+t,0.10),0.46,0.82);return{...ti,ef:crt[t],conv}})
+    .sort((a,b)=>b.conv-a.conv).slice(0,8);
+  let trows='';rank.forEach((t,i)=>{const pc=t.conv>=0.68?'g':t.conv>=0.60?'a':'r';const sol=t.ef/t.conv;
+    trows+=`<tr><td><span class="rk ${i>2?'x':''}">${i+1}</span></td>
+      <td><span class="nm">${t.nom}</span><div class="ci">${t.ci}</div></td>
+      <td style="font-weight:700">${fInt(sol)}</td>
+      <td style="font-weight:700">${fInt(t.ef)}</td>
+      <td><span class="pill ${pc}">${fPct(t.conv*100)}</span></td></tr>`;});
+  const card5=`<div class="card"><h3>Puntos con Mayor Conversión</h3><div class="csub">Top 8 · efectividad del proceso</div>
+    <table><thead><tr><th>Rank</th><th>Punto de Venta</th><th>Solic.</th><th>Efect.</th><th>Conv. %</th></tr></thead>
+    <tbody>${trows||'<tr><td colspan="5" style="text-align:center;color:var(--muted2);padding:20px">Sin datos</td></tr>'}</tbody></table></div>`;
+
+  return shead('Procesos en Punto de Venta · Embudo Comercial')+kpis
+    +`<div class="grid3">${card1}${card2}${card3}</div>`
+    +`<div class="grid2" style="margin-top:16px">${card4}${card5}</div>`
+    +pfoot();
+}
+
+/* ===================== HOJA 7 · CICLO DE VIDA ===================== */
+function renderP7(){
+  const rows=filtered();
+  const pagos=sum(rows,'pagos'), creditos=sum(rows,'creditos');
+  const frac=creditos/TARGET.creditos;
+  const ticket=sum(rows,'cartera')/(creditos||1);
+
+  // ---- KPIs ----
+  const kpis=`<div class="kpis">
+    ${kpiCard('Cartera Total',fMoney(sum(rows,'cartera')),{delta:deltaFor('cv1',6.2),cls:'g'})}
+    ${kpiCard('Tasa de Aprobación','78.4%',{delta:deltaFor('cv2',1.4),cls:'g'})}
+    ${kpiCard('Tasa de Retanqueo','34.0%',{delta:deltaFor('cv3',3.1)})}
+    ${kpiCard('Ticket Promedio',fMoney(ticket),{delta:deltaFor('cv4',2.2)})}
+  </div>`;
+
+  // ---- funnel ----
+  const recibidas=creditos/0.784;
+  const stages=[
+    ['Solicitudes Recibidas',recibidas,100,''],
+    ['Aprobadas',creditos,78.4,'-21.6%'],
+    ['Celular Entregado',creditos*0.971,76.1,'-2.3%'],
+    ['Primer Pago Realizado',creditos*0.913,69.5,'-8.7%'],
+    ['Crédito Finalizado Paz y Salvo',creditos*0.682,47.4,'-31.8%'],
+    ['Retanqueo',creditos*0.34,23.6,'-66.0%'],
+  ];
+  const maxF=stages[0][1];let fun='';
+  stages.forEach((s,i)=>{const wp=Math.max(s[1]/maxF*100,18);
+    const tcol=`hsl(45,${85-i*9}%,${58-i*8}%)`;
+    const tip=JSON.stringify({x:s[0],rows:[{n:'Cantidad',v:fInt(s[1]),c:tcol},{n:'% del total',v:s[2]+'%',c:tcol}]}).replace(/'/g,'&#39;');
+    if(i>0)fun+=`<div class="fconv">↓ ${s[3]}</div>`;
+    fun+=`<div class="fstage"><div class="fl">${s[0]}</div>
+      <div class="fbarwrap"><div class="fbar" style="width:${wp}%;background:${tcol};color:${i>3?'#fff':'#1a1a1a'}" data-tip='${tip}'>${fInt(s[1])}</div></div>
+      <div class="fr"><div class="fp">${s[2]}%</div></div></div>`;});
+  const card1=`<div class="card"><h3>Ciclo Completo del Crédito</h3><div class="csub">Conversión por etapa · pasa el cursor</div><div class="funnel">${fun}</div></div>`;
+
+  // ---- curva de retención (interactiva) ----
+  const RET=[100,91.3,84.6,78.2,71.5,66.1,61.4,57.8].map((v,i)=>i===0?100:clamp(v+jit('ret'+i,3.4),42,99));
+  const retChart=svgLine([{pts:RET,color:'var(--bar-d)',sw:2.6,fill:'var(--bar-soft)',dots:true,name:'Retención'}],
+    ['M0','M1','M2','M3','M4','M5','M6','M7'],{h:190,ymax:100,ymin:40,yfmt:v=>Math.round(v)+'%',tfmt:v=>v.toFixed(1)+'%'});
+  const card2=`<div class="card"><h3>Curva de Retención de Clientes</h3><div class="csub">% de clientes activos por mes desde el desembolso</div>${retChart}
+    <div class="legend"><span><i style="background:var(--bar-d)"></i>Clientes que siguen activos</span></div></div>`;
+
+  // ---- datos que definen ----
+  const card3=`<div class="card"><h3>Datos que Definen la Operación</h3><div class="csub">Indicadores clave del portafolio</div>
+    <div class="ddrow"><div class="ddv">78.4%</div><div class="ddl">de solicitudes aprobadas</div></div>
+    <div class="ddrow"><div class="ddv">91.3%</div><div class="ddl">pagan en su primer vencimiento</div></div>
+    <div class="ddrow"><div class="ddv">34%</div><div class="ddl">de clientes vuelven a financiar</div></div>
+    <div class="ddrow"><div class="ddv">${fMoney(ticket)}</div><div class="ddl">ticket promedio financiado COP</div></div>
+    <div class="ddrow"><div class="ddv">${new Set(rows.map(c=>c.m)).size} marcas</div><div class="ddl">activas en el portafolio</div></div>
+    <div class="ddrow"><div class="ddv">${fInt(new Set(rows.map(c=>c.t)).size)}</div><div class="ddl">puntos de venta activos</div></div></div>`;
+
+  // ---- proyección + evolución (más grande) ----
+  const base=creditos;const pr1=base*1.06,pr2=base*1.118,pr3=base*1.188;
+  const evo=(function(){
+      const hist=EVO_HIST.map(v=>v*frac),proy=EVO_PROY.map(v=>v*frac);
+      const labels=['-6m','-5m','-4m','-3m','-2m','-1m','HOY','+1m','+2m','+3m'];
+      const histPts=hist.concat([null,null,null]);
+      const proyPts=[null,null,null,null,null,null].concat(proy);
+      return svgLine([
+        {pts:histPts,color:'var(--bar-d)',sw:2.6,fill:'var(--bar-soft)',dots:true,name:'Histórico'},
+        {pts:proyPts,color:'#1a1a1a',dash:'5 4',sw:2,dots:false,name:'Proyección'}
+      ],labels,{h:220,hoy:6});})();
+  const card4=`<div class="card"><h3>Proyección · Próximos 3 Meses</h3><div class="csub">Estimación de créditos activos</div>
+    <div class="proj">
+      <div class="pcard"><div class="pl">+1 Mes</div><div class="pn">${fInt(pr1)}</div><div class="pu">créditos</div><div class="pg">+6.0%</div></div>
+      <div class="pcard"><div class="pl">+2 Meses</div><div class="pn">${fInt(pr2)}</div><div class="pu">créditos</div><div class="pg">+5.7%</div></div>
+      <div class="pcard"><div class="pl">+3 Meses</div><div class="pn">${fInt(pr3)}</div><div class="pu">créditos</div><div class="pg">+6.1%</div></div>
+    </div>
+    <div style="margin-top:16px"><h3 style="font-size:12px">Evolución de Créditos Activos</h3><div class="csub">Histórico + proyección · pasa el cursor por la curva</div>${evo}
+    <div class="legend" style="margin-top:8px"><span><i style="background:var(--bar-d)"></i>Histórico</span><span><span class="dash"></span>Proyección</span></div></div></div>`;
+
+  // ---- conversión por etapa (barras interactivas) ----
+  let convBars='';
+  for(let i=1;i<stages.length;i++){
+    const conv=stages[i][1]/stages[i-1][1]*100;
+    const col=conv>=90?'var(--green)':conv>=70?'var(--bar-d)':'var(--red)';
+    const tip=JSON.stringify({x:stages[i-1][0]+' → '+stages[i][0],rows:[{n:'Conversión',v:fPct(conv),c:'#1E9E57'},{n:'Registros',v:fInt(stages[i][1]),c:'#1E9E57'}]}).replace(/'/g,'&#39;');
+    convBars+=`<div class="hbrow" data-tip='${tip}'><div class="hl"><div class="n">${stages[i][0]}</div><div class="c">desde ${stages[i-1][0]}</div></div>
+      <div class="hbtrack"><div class="hbfill" style="width:${Math.min(conv,100)}%;background:${col}"></div></div>
+      <div class="hbval">${fPct(conv)}</div></div>`;
+  }
+  const card5=`<div class="card"><h3>Conversión por Etapa</h3><div class="csub">Qué tan bien pasa cada crédito a la siguiente fase</div>${convBars}</div>`;
+
+  const recaudo=sum(rows,'recaudo');
+  const headline=`<div class="headline">
+    <div class="hbadge">◷ CORTE · Enero – Junio <b>2026</b></div>
+    <h2>Entre enero y junio de <b>2026</b>, CELYA mantuvo ${fInt(creditos)} créditos activos y procesó ${fInt(pagos)} pagos — cada uno, en tiempo real.</h2>
+    <p>Un negocio que no para. Un portafolio que crece. Una operación que se mide.</p>
+    <div class="hstats">
+      <div class="hstat g"><div class="hv">${fInt(creditos)}</div><div class="hl">Créditos activos</div></div>
+      <div class="hstat"><div class="hv">${fInt(pagos)}</div><div class="hl">Pagos procesados</div></div>
+      <div class="hstat"><div class="hv">${fMoney(recaudo)}</div><div class="hl">Recaudado en el semestre</div></div>
+    </div>
+  </div><div class="hrule"></div>`;
+
+  return shead('Ciclo de Vida del Crédito · Visión Operativa & Proyección')+headline+kpis
+    +`<div class="grid3">${card1}${card2}${card3}</div>`
+    +`<div class="grid2" style="margin-top:16px;grid-template-columns:1.35fr 1fr">${card4}${card5}</div>`
+    +pfoot();
+}
+
+/* ============================================================
+   FILTROS · NAV · BOOT
+   ============================================================ */
+function opt(v,l,sel){return `<option value="${v}" ${sel?'selected':''}>${l}</option>`}
+
+/* combos con buscador para tienda / funcionario / marca */
+const COMBOS=[
+  {key:'tienda',host:'cTienda',label:'Tienda',ph:'Buscar tienda…',all:'Todas las tiendas',
+   opts:()=>TIENDAS.filter(t=>!state.reg||t.reg===state.reg).map(t=>({v:t.id,n:t.nom,sub:t.ci}))},
+  {key:'func',host:'cFuncionario',label:'Funcionario',ph:'Buscar funcionario…',all:'Todos los funcionarios',
+   opts:()=>FUNCIONARIOS.filter(f=>(!state.reg||f.reg===state.reg)&&(!state.tienda||f.tienda===state.tienda)).map(f=>{const t=TIENDAS.find(x=>x.id===f.tienda);return{v:f.id,n:f.nom,sub:t?t.nom:''}})},
+  {key:'marca',host:'cMarca',label:'Marca',ph:'Buscar marca…',all:'Todas las marcas',
+   opts:()=>MARCAS.map(m=>({v:m.id,n:m.nom}))},
+];
+function buildFilters(){
+  const fr=document.getElementById('fRegional');
+  fr.innerHTML=opt('','Todas las regionales',!state.reg)+REGIONALES.map(r=>opt(r.id,r.nom+' · '+r.ci,state.reg===r.id)).join('');
+}
+function buildCombos(){
+  COMBOS.forEach(c=>{
+    const host=document.getElementById(c.host);
+    host.innerHTML=`<label>${c.label}</label>
+      <button type="button" class="combo-btn"><span class="ct"></span><span class="cx">▾</span></button>
+      <div class="combo-pop"><div class="combo-swrap"><input class="combo-search" placeholder="${c.ph}"></div><div class="combo-list"></div></div>`;
+    const btn=host.querySelector('.combo-btn'),search=host.querySelector('.combo-search'),pop=host.querySelector('.combo-pop');
+    btn.addEventListener('click',e=>{e.stopPropagation();const open=host.classList.contains('open');closeAllCombos();
+      if(!open){host.classList.add('open');search.value='';fillList(c,'');setTimeout(()=>search.focus(),10);}});
+    search.addEventListener('input',()=>fillList(c,search.value));
+    search.addEventListener('click',e=>e.stopPropagation());
+    pop.addEventListener('click',e=>e.stopPropagation());
+  });
+  document.addEventListener('click',closeAllCombos);
+  refreshCombos();
+}
+function closeAllCombos(){document.querySelectorAll('.fitem.combo.open').forEach(h=>h.classList.remove('open'));}
+function _norm(s){return (s||'').toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g,'');}
+function fillList(c,q){
+  const host=document.getElementById(c.host),list=host.querySelector('.combo-list');
+  q=_norm(q).trim();
+  const opts=c.opts().filter(o=>!q||_norm(o.n).includes(q)||(o.sub&&_norm(o.sub).includes(q)));
+  const cur=state[c.key];
+  let html=`<div class="combo-item ${!cur?'sel':''}" data-v="">${c.all}</div>`;
+  html+=opts.map(o=>`<div class="combo-item ${cur===o.v?'sel':''}" data-v="${o.v}">${o.n}${o.sub?`<small>${o.sub}</small>`:''}</div>`).join('');
+  if(!opts.length)html+=`<div class="combo-empty">Sin resultados</div>`;
+  list.innerHTML=html;
+  list.querySelectorAll('.combo-item').forEach(it=>it.addEventListener('click',e=>{e.stopPropagation();state[c.key]=it.dataset.v;closeAllCombos();commit();}));
+}
+function refreshCombos(){
+  COMBOS.forEach(c=>{const host=document.getElementById(c.host);if(!host)return;
+    const cur=state[c.key];let label=c.all;
+    if(cur){const o=c.opts().find(x=>x.v===cur);if(o)label=o.n;}
+    host.querySelector('.ct').textContent=label;
+    host.classList.toggle('active',!!cur);
+  });
+}
+function reconcile(){
+  if(state.tienda){const t=TIENDAS.find(x=>x.id===state.tienda);if(!t||(state.reg&&t.reg!==state.reg))state.tienda='';}
+  if(state.func){const f=FUNCIONARIOS.find(x=>x.id===state.func);if(!f||(state.reg&&f.reg!==state.reg)||(state.tienda&&f.tienda!==state.tienda))state.func='';}
+}
+function commit(){reconcile();buildFilters();refreshCombos();updateCount();renderCurrent();}
+function updateCount(){
+  const parts=[];
+  if(state.reg)parts.push(REGIONALES.find(r=>r.id===state.reg).nom);
+  if(state.tienda)parts.push(TIENDAS.find(t=>t.id===state.tienda).nom);
+  if(state.func)parts.push(FUNCIONARIOS.find(f=>f.id===state.func).nom);
+  if(state.marca)parts.push(MARCAS.find(m=>m.id===state.marca).nom);
+  const scope = parts.length ? parts.join(' · ') : 'Consolidado Nacional';
+  document.getElementById('fcount').innerHTML=
+    `<span class="scope-chip"><span class="di">◈</span> ${scope}</span>`+
+    `<span class="stat-chip"><span class="dot"></span> En vivo · <b>2026</b></span>`;
+}
+let current='p1';
+function renderCurrent(){
+  const p=PANELS.find(x=>x.id===current);
+  document.getElementById(p.id).innerHTML=p.render();
+}
+function buildNav(){
+  document.getElementById('nav').innerHTML=PANELS.map(p=>
+    `<button data-p="${p.id}" class="${p.id===current?'on':''}"><span class="n">${p.n}</span>${p.tab}</button>`).join('');
+  document.getElementById('panels').innerHTML=PANELS.map(p=>`<div class="panel ${p.id===current?'on':''}" id="${p.id}"></div>`).join('');
+  document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>{
+    current=b.dataset.p;
+    document.querySelectorAll('#nav button').forEach(x=>x.classList.toggle('on',x.dataset.p===current));
+    document.querySelectorAll('.panel').forEach(x=>x.classList.toggle('on',x.id===current));
+    renderCurrent();window.scrollTo({top:0,behavior:'smooth'});
+  });
+}
+function onRegional(){
+  state.reg=document.getElementById('fRegional').value;
+  commit();
+}
+function setupTooltips(){
+  const tip=document.createElement('div');tip.className='chart-tip';document.body.appendChild(tip);
+  let activeSvg=null;
+  function reset(svg){if(!svg)return;const g=svg.querySelector('.cguide');if(g)g.setAttribute('opacity','0');svg.querySelectorAll('.hdot').forEach(d=>d.setAttribute('opacity','0'));}
+  function hide(){tip.style.display='none';if(activeSvg){reset(activeSvg);activeSvg=null;}}
+  const host=document.getElementById('panels');
+  host.addEventListener('mousemove',e=>{
+    const el=e.target.closest('[data-tip]');
+    if(!el){hide();return;}
+    let d;try{d=JSON.parse(el.dataset.tip);}catch(_){hide();return;}
+    tip.innerHTML=(d.x?`<div class="tt-h">${d.x}</div>`:'')+d.rows.map(r=>`<div class="tt-r"><i style="background:${r.c||'#888'}"></i><span>${r.n}</span><b>${r.v}</b></div>`).join('');
+    tip.style.display='block';
+    const pad=16,tw=tip.offsetWidth,th=tip.offsetHeight;
+    let x=e.clientX+pad,y=e.clientY+pad;
+    if(x+tw>window.innerWidth-8)x=e.clientX-tw-pad;
+    if(y+th>window.innerHeight-8)y=e.clientY-th-pad;
+    tip.style.left=x+'px';tip.style.top=y+'px';
+    const svg=el.closest('.ichart');
+    if(svg&&el.classList.contains('hit')){
+      if(activeSvg&&activeSvg!==svg)reset(activeSvg);
+      activeSvg=svg;
+      const cx=el.getAttribute('data-cx'),i=el.getAttribute('data-i');
+      const g=svg.querySelector('.cguide');if(g){g.setAttribute('x1',cx);g.setAttribute('x2',cx);g.setAttribute('opacity','0.45');}
+      svg.querySelectorAll('.hdot').forEach(dt=>dt.setAttribute('opacity',dt.getAttribute('data-i')===i?'1':'0'));
+    }else if(activeSvg){reset(activeSvg);activeSvg=null;}
+  });
+  host.addEventListener('mouseleave',hide);
+  window.addEventListener('scroll',()=>{if(tip.style.display==='block')hide();},true);
+}
+function boot(){
+  buildFilters();buildCombos();buildNav();updateCount();renderCurrent();setupTooltips();
+  document.getElementById('fRegional').addEventListener('change',onRegional);
+  document.getElementById('reset').onclick=()=>{state.reg=state.tienda=state.func=state.marca='';buildFilters();refreshCombos();updateCount();renderCurrent();};
+}
+boot();
+</script>
+</body>
+</html>
